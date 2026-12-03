@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Słówka</title>
+<meta name="theme-color" content="#0B0D0C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Słówka">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap&subset=latin-ext,cyrillic" rel="stylesheet">
+<style>
+/* VOICE: friendly, calm study companion; warm for kids, tidy for the teacher
+   IDEA: a stack of paper flashcards on a desk
+   PICTURE: the active card itself, large, at the top of every learning screen
+   COLOUR and TYPE: brand of polishwithlukasz.net – cream paper, night green, gold buttons; Manrope + Montserrat (Latin-ext + Cyrillic)
+   LAYOUT: phone-first single column, max 720px; bottom nav for students, top bar for the teacher */
+:root{color-scheme:light dark;--bg:light-dark(#F7F5EE,#0B0D0C);--card:light-dark(#fff,#16201B);--ink:light-dark(#0E1511,#F2EFE4);--mute:light-dark(#5B6660,#A3ADA6);--line:light-dark(#DDD8C6,#2A3530);--red:light-dark(#1E6B47,#2C8A5E);--redink:light-dark(#1E6B47,#7FD6A8);--red2:light-dark(#E6EFE9,#1C2E25);--gold:linear-gradient(135deg,#D4AF37,#EDD27E);--goldc:#C9A227;--night:#0B0D0C;--night2:#16201B;--ok:light-dark(#1E6B47,#5ED19A);--okbg:light-dark(#E6EFE9,#14291F);--bad:light-dark(#bf3324,#ff8a7a);--badbg:light-dark(#fdecea,#3a1a17);--amber:light-dark(#a86200,#ffb547);--amberbg:light-dark(#fff3df,#3a2a10);--sh:0 1px 2px rgb(0 0 0/.06),0 6px 20px rgb(0 0 0/.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance;font-family:Montserrat,system-ui,sans-serif}
+h1{font-size:30px;font-weight:900}h2{font-size:22px;font-weight:800}h3{font-size:17px;font-weight:800}
+p{margin:0}
+a{color:var(--redink)}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 110px}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.logo{display:flex;align-items:center;gap:8px;font:800 18px Montserrat,system-ui,sans-serif;margin-right:auto;cursor:pointer;background:none;border:0;padding:0;color:var(--ink)}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--night2);display:grid;place-items:center;color:#E3C46A;font-style:normal;font-size:16px;font-weight:800}
+.who{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;font-family:Montserrat,system-ui,sans-serif;font-weight:600;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--gold);border-color:transparent;color:#0B0D0C}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.ghost{background:none;border-color:transparent}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn.big{min-height:58px;font-size:19px;width:100%;border-radius:16px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 60%,transparent);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--sh)}
+.stack>*+*{margin-top:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.mute{color:var(--mute)}.small{font-size:14px}
+label.f{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+.in-f,select.in-f,textarea.in-f{width:100%;min-height:46px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+textarea.in-f{min-height:140px;resize:vertical;line-height:1.45}
+.in-f:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.badge{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
+.badge.red{background:var(--red2);color:var(--redink)}
+.badge.amber{background:var(--amberbg);color:var(--amber)}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.g{font-size:12px;font-weight:800;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:2px}
+.tabs{display:flex;gap:4px;background:var(--line);padding:4px;border-radius:14px;overflow-x:auto}
+.tabs button{flex:1 0 auto;min-height:40px;border:0;border-radius:10px;background:none;font-weight:700;cursor:pointer;white-space:nowrap;padding:0 10px;font-size:15px}
+@media(max-width:420px){.tabs button{font-size:13.5px;padding:0 7px}}
+.tabs button.on{background:var(--card);box-shadow:var(--sh)}
+.list{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li .w{font-weight:800}
+.li .t{color:var(--mute);font-size:15px}
+.li .act{display:flex;gap:2px;flex:none}
+.ico{width:40px;height:40px;border-radius:10px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--mute);flex:none}
+.ico:hover{background:var(--line);color:var(--ink)}
+.ico svg{width:20px;height:20px}
+.dots{display:flex;gap:3px;flex:none}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ok)}
+.stu{display:flex;gap:14px;align-items:center;padding:14px;cursor:pointer;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.stu:first-child{border-top:0}
+.stu:hover{background:color-mix(in srgb,var(--line) 40%,transparent)}
+.av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;color:#fff;flex:none;font-size:18px}
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.lh{display:flex;align-items:center;gap:8px;padding:12px 14px;background:color-mix(in srgb,var(--line) 45%,var(--card));font-weight:800}
+.empty{text-align:center;padding:28px 16px;color:var(--mute)}
+/* student */
+.hero{background:radial-gradient(120% 90% at 85% 0%,#1E6B47 0%,transparent 55%),linear-gradient(160deg,#16201B,#0B0D0C);color:#fff;border-radius:24px;padding:22px;position:relative;overflow:hidden}
+.hero h1 b{color:#E3C46A;font-weight:inherit}
+.hero h1{font-size:30px}
+.hero .deck{position:absolute;right:-34px;top:-26px;width:130px;height:96px;pointer-events:none}
+.hero>*:not(.deck){position:relative}
+.hero .deck span{position:absolute;inset:0;border-radius:14px;background:#E3C46A;opacity:.12}
+.hero .deck span:nth-child(2){transform:rotate(8deg) translate(10px,6px);opacity:.2}
+.hero .deck span:nth-child(3){transform:rotate(16deg) translate(22px,14px);opacity:.28}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 16px}
+.kpi{background:rgb(255 255 255/.08);border:1px solid rgb(227 196 106/.18);border-radius:14px;padding:10px 12px}
+.kpi b{display:block;font:800 26px/1.1 Montserrat,system-ui,sans-serif;color:#E3C46A}
+.kpi span{font-size:13px;opacity:.92}
+.hero .btn.big{background:var(--gold);color:#0B0D0C;border:0}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.nav button{border:0;background:none;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute);cursor:pointer}
+.nav button svg{width:22px;height:22px}
+.nav button.on{color:var(--red)}
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .3s}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:0 2px 0 var(--line),0 10px 0 -4px var(--card),0 10px 0 -3px var(--line),0 20px 30px -10px rgb(0 0 0/.18);padding:26px 20px;text-align:center;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin-bottom:22px}
+.fc .lab{font-size:13px;font-weight:800;color:var(--mute);text-transform:none}
+.fc .pl{font-family:Montserrat,system-ui,sans-serif;font-size:clamp(30px,8vw,44px);font-weight:800;line-height:1.1;overflow-wrap:anywhere}
+.fc .tr{font-size:22px;font-weight:700;color:var(--redink);overflow-wrap:anywhere}
+.fc .ex{font-size:15px;color:var(--mute);max-width:46ch}
+.fc .ex b{color:var(--ink);font-weight:700}
+.fc img{max-width:180px;max-height:140px;border-radius:12px;object-fit:cover}
+.say{width:56px;height:56px;border-radius:50%;border:0;background:var(--red2);color:var(--redink);display:grid;place-items:center;cursor:pointer}
+.say svg{width:26px;height:26px}
+.say.huge{width:96px;height:96px}.say.huge svg{width:44px;height:44px}
+.opts{display:grid;gap:10px}
+.opt{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:18px;font-weight:700;cursor:pointer;padding:10px 14px;text-align:center}
+.opt:hover:not(:disabled){border-color:var(--mute)}
+.opt.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.fb{border-radius:16px;padding:14px 16px;margin-top:14px;font-weight:700}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb .c{color:var(--ink);font-weight:800;font-size:20px}
+.ans{font-size:22px;text-align:center;font-weight:800;min-height:60px}
+.ans.ok{border-color:var(--ok)}.ans.bad{border-color:var(--bad)}
+.plk{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.plk button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:800;cursor:pointer}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bars i{display:block;width:100%;max-width:26px;background:var(--red);border-radius:5px 5px 2px 2px;min-height:2px}
+.bars i.z{background:var(--line)}
+.bars span{font-size:11px;color:var(--mute)}
+.meter{display:flex;height:14px;border-radius:9px;overflow:hidden;background:var(--line)}
+.meter i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:8px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:6px}
+.modal{position:fixed;inset:0;z-index:20;background:rgb(10 8 14/.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+@media(min-width:640px){.modal{align-items:center}}
+.modal .card{width:100%;max-width:560px;max-height:calc(100vh - 24px);overflow:auto;border-radius:22px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.demo{background:var(--amberbg);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 25%,transparent);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700}
+.login{max-width:440px;margin:0 auto;padding:28px 16px 60px}
+.login .mark{width:72px;height:72px;border-radius:18px;background:var(--night2);color:#E3C46A;display:grid;place-items:center;font:800 34px Montserrat,system-ui,sans-serif;box-shadow:8px 8px 0 #E3C46A;margin:12px 0 22px}
+.chip{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--line);background:var(--card);border-radius:14px;cursor:pointer;text-align:left}
+.chip:hover{border-color:var(--mute)}
+.thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+details summary{cursor:pointer;font-weight:700;color:var(--redink);min-height:36px;display:flex;align-items:center}
+.creds{font:600 15px/1.6 ui-monospace,Menlo,monospace;background:var(--bg);border-radius:12px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:sp 0.8s linear infinite;margin:60px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.96);opacity:.4}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pop,.spin{animation:none}.prog i{transition:none}}
+/* verb conjugation */
+.forms{font-size:14px;color:var(--ink);font-weight:600;margin-top:2px}
+.conj{width:100%;border-collapse:separate;border-spacing:0 8px}
+.conj th{text-align:left;font-weight:700;color:var(--mute);padding-right:10px;white-space:nowrap;width:1%;font-size:15px;vertical-align:top;padding-top:12px}
+.conj td .in-f{min-height:46px;font-size:18px;font-weight:700}
+.conj .in-f.ok{border-color:var(--ok);background:var(--okbg)}.conj .in-f.bad{border-color:var(--bad);background:var(--badbg)}
+.conj .fix{display:block;color:var(--ok);font-weight:800;font-size:15px;margin-top:3px}
+.conjv{margin:2px auto 0;border-spacing:0;font-size:17px}
+.conjv th{padding:2px 14px 2px 0;font-weight:600;color:var(--mute);text-align:right;white-space:nowrap}
+.conjv td{padding:2px 0;font-weight:800;text-align:left}
+.blank{text-decoration:none;border-bottom:3px solid var(--goldc);padding:0 6px;color:var(--redink)}
+/* collapsible lessons */
+details.fold>summary{list-style:none;cursor:pointer;color:var(--ink);min-height:52px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary .chev{width:18px;height:18px;flex:none;color:var(--mute);transition:transform .2s}
+details.fold[open]>summary .chev{transform:rotate(90deg)}
+details.fold:not([open])>summary{border-radius:16px}
+details.fold[open]>summary{border-bottom:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){details.fold>summary .chev{transition:none}}
+/* gamification */
+.hrow{display:flex;gap:14px;align-items:flex-start}
+.lvl{display:flex;align-items:center;gap:8px;margin-top:10px}
+.lv{font:800 13px Montserrat,system-ui,sans-serif;background:var(--gold);color:#0B0D0C;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.lbar{height:8px;border-radius:9px;background:rgb(255 255 255/.12);margin-top:8px;overflow:hidden;max-width:260px}
+.lbar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+.op{opacity:.75;margin-top:4px}
+.ring{position:relative;width:96px;height:96px;flex:none;text-align:center}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .rt{stroke:rgb(255 255 255/.12)}.ring .rf{stroke:#E3C46A;stroke-linecap:round;transition:stroke-dashoffset .8s}
+.ring span{position:absolute;inset:0;display:grid;place-content:center;font-size:11px;line-height:1.2;opacity:.92}
+.ring span b{font:800 22px Montserrat,system-ui,sans-serif;color:#E3C46A;display:inline}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:12px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mute);font-weight:700;text-transform:uppercase}
+.wd i{width:32px;height:32px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-style:normal;font-size:14px;color:#0B0D0C}
+.wd.on i{background:var(--gold)}
+.wd.today{color:var(--ink)}.wd.today i{outline:2px solid var(--red);outline-offset:2px}
+.sec{font-size:18px;margin:8px 2px -4px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.game{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px;text-align:left;cursor:pointer;box-shadow:var(--sh);display:flex;flex-direction:column;gap:6px;min-height:130px;color:var(--ink)}
+.game:hover:not(:disabled){border-color:var(--goldc)}
+.game .gi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--night2);color:#E3C46A}
+.game .gi svg{width:24px;height:24px}
+.game b{font:700 16px Montserrat,system-ui,sans-serif}
+.game span:last-child{font-size:13px;color:var(--mute);line-height:1.35}
+.game:disabled{opacity:.5;cursor:default}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
+.bdg{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;text-align:center;color:var(--ink)}
+.bdg .bi{font-size:26px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--line);filter:grayscale(1);opacity:.4}
+.bdg.got .bi{background:var(--gold);filter:none;opacity:1;box-shadow:0 4px 14px rgb(201 162 39/.35)}
+.bdg .bn{font-size:12px;font-weight:700;line-height:1.2}
+.bdg:not(.got) .bn{color:var(--mute)}
+.newb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.flip{perspective:1400px;margin-bottom:22px;cursor:pointer}
+.flip .inner{display:grid;transition:transform .55s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.flip .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;margin:0}
+.flip .back{transform:rotateY(180deg)}
+.flip.on .inner{transform:rotateY(180deg)}
+.hint{font-size:12px;color:var(--mute)}
+.combo{font:800 14px Montserrat,system-ui,sans-serif;color:var(--goldc);white-space:nowrap}
+.xp{display:inline-block;margin-left:8px;font:800 12px Montserrat,system-ui,sans-serif;background:var(--gold);color:#0B0D0C;border-radius:99px;padding:1px 8px;animation:up .6s ease-out;vertical-align:2px}
+@keyframes up{from{transform:translateY(8px);opacity:0}}
+.big-num{font:800 44px/1.1 Montserrat,system-ui,sans-serif;color:var(--goldc)}
+.gapS{font-size:21px;font-weight:700;line-height:1.5;max-width:30ch}
+.gapS u{text-decoration:none;border-bottom:3px solid var(--goldc);padding:0 6px;color:var(--redink)}
+.built{min-height:64px;border:2px dashed var(--line);border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-bottom:12px}
+.built.ok{border-color:var(--ok);border-style:solid}.built.bad{border-color:var(--bad);border-style:solid}
+.tok{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 2px 0 var(--line);color:var(--ink)}
+.tok:disabled{opacity:.25;box-shadow:none;cursor:default}
+.built .tok:disabled{opacity:1}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.mic{width:112px;height:112px;border-radius:50%;border:0;background:var(--gold);color:#0B0D0C;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgb(201 162 39/.35)}
+.mic svg{width:48px;height:48px}
+.mic.on{animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(201 162 39/.6)}100%{box-shadow:0 0 0 28px rgb(201 162 39/0)}}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pairs .col{display:grid;gap:10px;align-content:start}
+.pc{min-height:62px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:16px;font-weight:700;cursor:pointer;padding:8px;overflow-wrap:anywhere;color:var(--ink)}
+.pc.sel{border-color:var(--goldc);background:color-mix(in srgb,#E3C46A 20%,var(--card))}
+.pc.bad{border-color:var(--bad);background:var(--badbg);animation:shake .3s}
+.pc.done{border-color:var(--ok);background:var(--okbg);color:var(--ok);opacity:.5;cursor:default}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;font-weight:700}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+@media (max-width:380px){.ring,.ring svg{width:80px;height:80px}.hero h1{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.flip .inner{transition:none}.mic.on,.pc.bad,.xp{animation:none}}
+/* kids mode */
+body.kid{font-size:18px}
+body.kid .fc{border-width:3px;border-radius:30px}
+body.kid .fc .pl{font-size:clamp(36px,10vw,52px)}
+body.kid .opt{font-size:21px;min-height:64px;border-radius:18px}
+body.kid .hero{background:linear-gradient(135deg,#1E6B47,#2C8A5E 55%,#C9A227)}
+</style>
+</head>
+<body>
+<div id="app"><div class="spin"></div></div>
+<div id="modal"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="config.js"></script>
+<script>
+{
+/* ========== helpers ========== */
+const CFG = window.SLOWKA_CONFIG || {};
+const $app = document.getElementById('app');
+const $modal = document.getElementById('modal');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+const z2 = n => String(n).padStart(2, '0');
+const dayStr = (d = new Date()) => d.getFullYear() + '-' + z2(d.getMonth() + 1) + '-' + z2(d.getDate());
+const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
+const nowISO = () => new Date().toISOString();
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const byName = (a, b) => a.name.localeCompare(b.name, 'pl');
+const PLMAP = { 'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z' };
+const stripPl = s => s.replace(/[ąćęłńóśźż]/g, c => PLMAP[c]);
+const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.!?,;:]+$/, '');
+const slug = s => stripPl(String(s).toLowerCase()).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+const LANGS = { en: 'angielski', es: 'hiszpański', ru: 'rosyjski', uk: 'ukraiński' };
+const GENDER = { m: 'm', f: 'ż', n: 'n', pl: 'l.mn.' };
+const AVC = ['#1E6B47', '#2C8A5E', '#B08A1E', '#16201B', '#3D7A8C', '#8A6D1E', '#4F6B5A', '#2E4A3C'];
+const avColor = id => AVC[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % AVC.length];
+const INTERVALS = [0, 1, 2, 4, 7, 14, 30, 60];
+const MAXBOX = 7;
+const isImg = s => typeof s === 'string' && /^data:image\/(png|jpe?g|webp|gif);base64,/.test(s);
+
+const IC = {
+  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>'
+};
+
+let toastT;
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+
+/* ========== speech ========== */
+let plVoice = null;
+function pickVoice() { try { const v = speechSynthesis.getVoices(); plVoice = v.find(x => /^pl/i.test(x.lang)) || null; } catch (e) { plVoice = null; } }
+if ('speechSynthesis' in window) { pickVoice(); try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {} }
+const canSpeak = () => 'speechSynthesis' in window && !!plVoice;
+let warnedVoice = false;
+function speak(text) {
+  if (!('speechSynthesis' in window)) { toast('Ta przeglądarka nie obsługuje wymowy / No speech support'); return; }
+  try {
+    if (!plVoice) pickVoice();
+    speechSynthesis.cancel();
+    speechSynthesis.resume();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'pl-PL'; if (plVoice) u.voice = plVoice; u.rate = 0.9; u.volume = 1;
+    speechSynthesis.speak(u);
+    if (!plVoice && !warnedVoice) { warnedVoice = true; setTimeout(() => { if (!plVoice) toast(voiceHint()); }, 600); }
+  } catch (e) {}
+}
+function voiceHint() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const L = (ME && ME.lang) || 'pl';
+  if (ios) return { en: 'No Polish voice. iPhone: Settings → Accessibility → Spoken Content → Voices → Polish. Also check the silent switch.', es: 'Falta la voz polaca. iPhone: Ajustes → Accesibilidad → Contenido leído → Voces → Polaco. Revisa también el modo silencio.', ru: 'Нет польского голоса. iPhone: Настройки → Универсальный доступ → Устный контент → Голоса → Польский. Проверь и беззвучный режим.', uk: 'Немає польського голосу. iPhone: Параметри → Доступність → Вимовлений вміст → Голоси → Польська. Перевір і беззвучний режим.', pl: 'Brak polskiego głosu. iPhone: Ustawienia → Dostępność → Treść mówiona → Głosy → Polski. Sprawdź też tryb wyciszenia.' }[L] || '';
+  return { en: 'No Polish voice on this device. Android: Settings → Text-to-speech → Google → install Polish.', es: 'Falta la voz polaca. Android: Ajustes → Texto a voz → Google → instala polaco.', ru: 'Нет польского голоса. Android: Настройки → Синтез речи → Google → установи польский.', uk: 'Немає польського голосу. Android: Налаштування → Синтез мовлення → Google → встанови польську.', pl: 'Brak polskiego głosu. Android: Ustawienia → Zamiana tekstu na mowę → Google → zainstaluj polski.' }[L] || '';
+}
+
+/* ========== i18n (student side) ========== */
+const I18N = {
+  en: { hi:'Hi', learn:'Start learning', toReview:'to learn', streakL:'days in a row', mastered:'learned', home:'Home', words:'Words', mine:'My words', logout:'Log out', show:'Show answer', knew:'I knew it', didnt:'Not yet', check:'Check', next:'Next', correct:'Correct!', wrong:'Not quite.', answerIs:'Correct answer:', almost:'Correct! Mind the Polish letters:', typePl:'Write it in Polish', choosePl:'Choose the Polish word', chooseTr:'What does it mean?', listen:'Listen and choose the meaning', flash:'New word', flashOld:'Do you remember?', done:'Session complete!', score:'correct answers', backHome:'Back home', allDone:'Nothing to review right now. Great job!', practice:'Practise anyway', add:'Add word', polish:'Polish word', translation:'Translation', note:'Note (optional)', added:'Added. Your teacher will check it.', unchecked:'not checked yet', search:'Search…', noWords:'No words yet. Your teacher will add them after your lesson.', example:'Example', mineHint:'Add words you have met yourself – in a film, a shop, a conversation.', quit:'Finish', noMine:'You have not added any words yet.', del:'Delete', typeHere:'Type here…', mineL:'My words', dontKnow:"I don't know", lastLesson:'Latest lesson', comeBack:'Come back tomorrow to keep your streak!', keep:'Keep going!' },
+  es: { hi:'Hola', learn:'Empezar', toReview:'para aprender', streakL:'días seguidos', mastered:'aprendidas', home:'Inicio', words:'Palabras', mine:'Mis palabras', logout:'Salir', show:'Ver respuesta', knew:'La sabía', didnt:'Todavía no', check:'Comprobar', next:'Siguiente', correct:'¡Correcto!', wrong:'No exactamente.', answerIs:'Respuesta correcta:', almost:'¡Correcto! Cuidado con las letras polacas:', typePl:'Escríbelo en polaco', choosePl:'Elige la palabra polaca', chooseTr:'¿Qué significa?', listen:'Escucha y elige el significado', flash:'Palabra nueva', flashOld:'¿Te acuerdas?', done:'¡Sesión terminada!', score:'respuestas correctas', backHome:'Volver al inicio', allDone:'No hay nada que repasar ahora. ¡Buen trabajo!', practice:'Practicar igualmente', add:'Añadir palabra', polish:'Palabra en polaco', translation:'Traducción', note:'Nota (opcional)', added:'Añadida. Tu profesor la revisará.', unchecked:'sin revisar', search:'Buscar…', noWords:'Todavía no hay palabras. Tu profesor las añadirá después de la clase.', example:'Ejemplo', mineHint:'Añade palabras que hayas encontrado tú: en una película, en una tienda, en una conversación.', quit:'Terminar', noMine:'Aún no has añadido palabras.', del:'Borrar', typeHere:'Escribe aquí…', mineL:'Mis palabras', dontKnow:'No lo sé', lastLesson:'Última clase', comeBack:'¡Vuelve mañana para mantener tu racha!', keep:'¡Sigue así!' },
+  ru: { hi:'Привет', learn:'Начать учить', toReview:'учить', streakL:'дней подряд', mastered:'выучено', home:'Главная', words:'Слова', mine:'Мои слова', logout:'Выйти', show:'Показать ответ', knew:'Знаю', didnt:'Пока нет', check:'Проверить', next:'Дальше', correct:'Правильно!', wrong:'Не совсем.', answerIs:'Правильный ответ:', almost:'Правильно! Обрати внимание на польские буквы:', typePl:'Напиши по-польски', choosePl:'Выбери польское слово', chooseTr:'Что это значит?', listen:'Послушай и выбери значение', flash:'Новое слово', flashOld:'Помнишь?', done:'Занятие закончено!', score:'правильных ответов', backHome:'На главную', allDone:'Сейчас нечего повторять. Отлично!', practice:'Всё равно потренироваться', add:'Добавить слово', polish:'Слово по-польски', translation:'Перевод', note:'Заметка (необязательно)', added:'Добавлено. Преподаватель проверит.', unchecked:'не проверено', search:'Поиск…', noWords:'Слов пока нет. Преподаватель добавит их после урока.', example:'Пример', mineHint:'Добавляй слова, которые встретил сам – в фильме, в магазине, в разговоре.', quit:'Закончить', noMine:'Ты ещё не добавил слов.', del:'Удалить', typeHere:'Пиши здесь…', mineL:'Мои слова', dontKnow:'Не знаю', lastLesson:'Последний урок', comeBack:'Возвращайся завтра, чтобы не прервать серию!', keep:'Так держать!' }
+};
+const t = k => (I18N[(ME && I18N[ME.lang]) ? ME.lang : 'en'][k] || I18N.en[k] || k);
+const trOf = (w, lang) => (w.tr && (w.tr[lang] || w.tr.en || w.tr.es || w.tr.ru)) || '—';
+const exTrOf = (w, lang) => (w.example_tr && w.example_tr[lang]) || '';
+
+/* ========== streak ========== */
+function streakOf(days) {
+  const set = new Set(days); let d = new Date(); if (!set.has(dayStr(d))) d = addDays(d, -1);
+  let n = 0; while (set.has(dayStr(d))) { n++; d = addDays(d, -1); } return n;
+}
+function relDay(ds) {
+  if (!ds) return 'jeszcze nie ćwiczył(a)';
+  const a = new Date(ds + 'T12:00:00'), b = new Date(dayStr() + 'T12:00:00');
+  const n = Math.round((b - a) / 864e5);
+  return n <= 0 ? 'ćwiczył(a) dziś' : n === 1 ? 'ćwiczył(a) wczoraj' : `ostatnio ${n} dni temu`;
+}
+
+/* ========== demo data layer (localStorage) ========== */
+function seedDemo() {
+  const now = new Date();
+  const iso = (d, h = 0) => addDays(now, -d - h / 24).toISOString();
+  const T = { id: 't1', role: 'teacher', name: 'Nauczyciel (demo)', login: 'nauczyciel', lang: 'en', is_child: false, created_at: iso(30) };
+  const S1 = { id: 's1', role: 'student', name: 'Emma Clarke', login: 'emma', lang: 'en', is_child: false, created_at: iso(20) };
+  const S2 = { id: 's2', role: 'student', name: 'Lucía Fernández', login: 'lucia', lang: 'es', is_child: false, created_at: iso(14) };
+  const S3 = { id: 's3', role: 'student', name: 'Misza', login: 'misza', lang: 'ru', is_child: true, created_at: iso(10) };
+  const L = [];
+  const W = [];
+  const lesson = (id, sid, title, d) => { L.push({ id, student_id: sid, title, created_at: iso(d) }); };
+  const w = (sid, lid, d, polish, en, es, ru, extra = {}) => { const id = uid(); W.push({ id, student_id: sid, lesson_id: lid, polish, tr: { en, es, ru }, example: '', example_tr: {}, gender: '', note: '', image_url: '', source: 'teacher', verified: true, created_at: iso(d), ...extra }); return id; };
+  const L1 = [
+    ['dzień dobry', 'good morning / hello', 'buenos días', 'добрый день', { example: 'Dzień dobry, jak się pan ma?', example_tr: { en: 'Good morning, how are you (sir)?', es: 'Buenos días, ¿cómo está usted?', ru: 'Добрый день, как поживаете?' } }],
+    ['dziękuję', 'thank you', 'gracias', 'спасибо', {}],
+    ['proszę', 'please / here you are', 'por favor / aquí tiene', 'пожалуйста', { note: 'Też: „Proszę bardzo” – you are welcome.' }],
+    ['przepraszam', 'sorry / excuse me', 'perdón / disculpe', 'извините', {}],
+    ['nazywam się', 'my name is', 'me llamo', 'меня зовут', { example: 'Nazywam się Anna.', example_tr: { en: 'My name is Anna.', es: 'Me llamo Anna.', ru: 'Меня зовут Анна.' } }],
+    ['miło mi', 'nice to meet you', 'encantado/a', 'приятно познакомиться', {}]
+  ];
+  const L2 = [
+    ['chleb', 'bread', 'pan', 'хлеб', { gender: 'm' }],
+    ['woda', 'water', 'agua', 'вода', { gender: 'f', example: 'Poproszę wodę.', example_tr: { en: 'Water, please.', es: 'Agua, por favor.', ru: 'Воду, пожалуйста.' }, note: 'Biernik: wodę' }],
+    ['jabłko', 'apple', 'manzana', 'яблоко', { gender: 'n' }],
+    ['ser', 'cheese', 'queso', 'сыр', { gender: 'm' }],
+    ['mleko', 'milk', 'leche', 'молоко', { gender: 'n' }],
+    ['kawa', 'coffee', 'café', 'кофе', { gender: 'f', example: 'Poproszę kawę z mlekiem.', example_tr: { en: 'A coffee with milk, please.', es: 'Un café con leche, por favor.', ru: 'Кофе с молоком, пожалуйста.' }, note: 'Biernik: kawę' }],
+    ['herbata', 'tea', 'té', 'чай', { gender: 'f' }]
+  ];
+  const L3 = [
+    ['kot', 'cat', 'gato', 'кот', { gender: 'm' }], ['pies', 'dog', 'perro', 'собака', { gender: 'm', note: 'Uwaga: pies – psa – psy' }],
+    ['ptak', 'bird', 'pájaro', 'птица', { gender: 'm' }], ['ryba', 'fish', 'pez', 'рыба', { gender: 'f' }], ['koń', 'horse', 'caballo', 'лошадь', { gender: 'm' }]
+  ];
+  lesson('l1', 's1', 'Lekcja 1 – Przedstawianie się', 9); L1.forEach(r => w('s1', 'l1', 9, ...r));
+  lesson('l2', 's1', 'Lekcja 2 – Jedzenie', 2); L2.forEach(r => w('s1', 'l2', 2, ...r));
+  lesson('l3', 's2', 'Lekcja 1 – Przedstawianie się', 5); L1.forEach(r => w('s2', 'l3', 5, ...r));
+  lesson('l4', 's3', 'Zwierzęta', 3); L3.forEach(r => w('s3', 'l4', 3, ...r));
+  W.push({ id: uid(), student_id: 's1', lesson_id: null, polish: 'paragon', tr: { en: 'receipt' }, example: '', example_tr: {}, gender: '', note: 'from the shop', image_url: '', source: 'student', verified: false, created_at: iso(1) });
+  // progress & activity
+  const P = [], A = [];
+  W.filter(x => x.lesson_id === 'l1').forEach((x, i) => P.push({ word_id: x.id, student_id: 's1', box: [4, 3, 5, 1, 0, 2][i], due_at: addDays(now, [3, -1, 6, 0, 0, 1][i]).toISOString(), correct: [5, 4, 6, 2, 1, 3][i], wrong: [0, 1, 0, 2, 4, 1][i], last_seen: iso(1) }));
+  W.filter(x => x.lesson_id === 'l3').slice(0, 3).forEach((x, i) => P.push({ word_id: x.id, student_id: 's2', box: [2, 1, 1][i], due_at: addDays(now, -1).toISOString(), correct: 2, wrong: 1, last_seen: iso(3) }));
+  [1, 2, 3, 4, 6, 7, 9].forEach(d => A.push({ student_id: 's1', day: dayStr(addDays(now, -d)), answers: 8 + (d * 7) % 15, correct: 6 + (d * 5) % 9 }));
+  [3, 4].forEach(d => A.push({ student_id: 's2', day: dayStr(addDays(now, -d)), answers: 10, correct: 7 }));
+  return { profiles: [T, S1, S2, S3], lessons: L, words: W, progress: P, activity: A, passwords: { t1: 'demo', s1: 'demo', s2: 'demo', s3: 'demo' } };
+}
+
+function overviewFrom(students, words, progress, activity) {
+  const now = Date.now();
+  const pm = new Map(progress.map(p => [p.word_id, p]));
+  return students.map(s => {
+    const ws = words.filter(w => w.student_id === s.id);
+    return {
+      student_id: s.id,
+      words: ws.length,
+      unverified: ws.filter(w => !w.verified).length,
+      due: ws.filter(w => { const p = pm.get(w.id); return !p || new Date(p.due_at).getTime() <= now; }).length,
+      mastered: ws.filter(w => (pm.get(w.id)?.box || 0) >= 4).length,
+      days: activity.filter(a => a.student_id === s.id && a.answers > 0).map(a => a.day).sort().reverse()
+    };
+  });
+}
+
+function demoApi() {
+  const KEY = 'slowka-demo-v2';
+  let db = null;
+  try { const s = localStorage.getItem(KEY); if (s) db = JSON.parse(s); } catch (e) {}
+  if (!db) db = seedDemo();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} };
+  save();
+  const clone = x => JSON.parse(JSON.stringify(x));
+  let me = null;
+  try { const id = sessionStorage.getItem('slowka-demo-me'); if (id) me = db.profiles.find(p => p.id === id) || null; } catch (e) {}
+  const setMe = p => { me = p; try { p ? sessionStorage.setItem('slowka-demo-me', p.id) : sessionStorage.removeItem('slowka-demo-me'); } catch (e) {} };
+  const dropWords = pred => { const ids = new Set(db.words.filter(pred).map(w => w.id)); db.words = db.words.filter(w => !ids.has(w.id)); db.progress = db.progress.filter(p => !ids.has(p.word_id)); };
+  return {
+    demo: true, canSetPassword: true,
+    async current() { return me && clone(me); },
+    async teacherExists() { return true; },
+    async signIn(ident, pw) {
+      const k = ident.trim().toLowerCase();
+      const p = db.profiles.find(p => (p.login || '').toLowerCase() === k);
+      if (!p || db.passwords[p.id] !== pw) throw new Error('Zły login lub hasło / Wrong login or password');
+      setMe(p); return clone(p);
+    },
+    async demoAs(id) { const p = db.profiles.find(p => p.id === id); setMe(p); return clone(p); },
+    async demoList() { return clone(db.profiles); },
+    async signUpTeacher() { throw new Error('W trybie demo konto nauczyciela już istnieje.'); },
+    async signOut() { setMe(null); },
+    async students() { return clone(db.profiles.filter(p => p.role === 'student').sort(byName)); },
+    async createStudent(s) {
+      if (db.profiles.some(p => (p.login || '').toLowerCase() === s.login.toLowerCase())) throw new Error('Taki login już istnieje – wybierz inny.');
+      const p = { id: uid(), role: 'student', name: s.name, login: s.login, lang: s.lang, is_child: !!s.is_child, created_at: nowISO() };
+      db.profiles.push(p); db.passwords[p.id] = s.password; save(); return clone(p);
+    },
+    async updateStudent(id, patch) { Object.assign(db.profiles.find(p => p.id === id), patch); save(); },
+    async setMyLang(lang) { const p = db.profiles.find(p => p.id === me.id); p.lang = lang; me = p; save(); },
+    async setPassword(id, pw) { db.passwords[id] = pw; save(); },
+    async deleteStudent(id) {
+      db.profiles = db.profiles.filter(p => p.id !== id); dropWords(w => w.student_id === id);
+      db.lessons = db.lessons.filter(l => l.student_id !== id); db.activity = db.activity.filter(a => a.student_id !== id); save();
+    },
+    async lessons(sid) { return clone(db.lessons.filter(l => l.student_id === sid).sort((a, b) => a.created_at < b.created_at ? 1 : -1)); },
+    async createLesson(sid, title) { const l = { id: uid(), student_id: sid, title, created_at: nowISO() }; db.lessons.push(l); save(); return clone(l); },
+    async updateLesson(id, patch) { Object.assign(db.lessons.find(l => l.id === id), patch); save(); },
+    async deleteLesson(id) { dropWords(w => w.lesson_id === id); db.lessons = db.lessons.filter(l => l.id !== id); save(); },
+    async words(sid) { return clone(db.words.filter(w => w.student_id === sid).sort((a, b) => a.created_at < b.created_at ? -1 : 1)); },
+    async addWords(list) {
+      const out = list.map(w => ({ id: uid(), created_at: nowISO(), lesson_id: null, tr: {}, example: '', example_tr: {}, gender: '', note: '', image_url: '', forms: {}, source: 'teacher', verified: true, ...w }));
+      db.words.push(...out); save(); return clone(out);
+    },
+    async updateWord(id, patch) { Object.assign(db.words.find(w => w.id === id), patch); save(); },
+    async deleteWord(id) { dropWords(w => w.id === id); save(); },
+    async progress(sid) { return clone(db.progress.filter(p => p.student_id === sid)); },
+    async saveProgress(rec) { const i = db.progress.findIndex(p => p.word_id === rec.word_id); if (i >= 0) db.progress[i] = rec; else db.progress.push(rec); save(); },
+    async logActivity(sid, answers, correct) {
+      const d = dayStr(); let a = db.activity.find(x => x.student_id === sid && x.day === d);
+      if (!a) { a = { student_id: sid, day: d, answers: 0, correct: 0 }; db.activity.push(a); }
+      a.answers += answers; a.correct += correct; save();
+    },
+    async activity(sid) { return clone(db.activity.filter(a => a.student_id === sid)); },
+    async overview() { return overviewFrom(db.profiles.filter(p => p.role === 'student'), db.words, db.progress, db.activity); },
+    async resetDemo() { db = seedDemo(); save(); setMe(null); }
+  };
+}
+
+/* ========== Supabase data layer ========== */
+async function supabaseApi() {
+  const { createClient } = await import('./supabase.js');
+  const URL_ = CFG.SUPABASE_URL, KEY_ = CFG.SUPABASE_ANON_KEY;
+  const sb = createClient(URL_, KEY_);
+  const dom = CFG.STUDENT_EMAIL_DOMAIN || 'uczniowie.slowka.app';
+  const toEmail = i => i.includes('@') ? i.trim().toLowerCase() : i.trim().toLowerCase() + '@' + dom;
+  const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+  let me = null;
+  const loadMe = async () => {
+    const { data } = await sb.auth.getSession();
+    const s = data && data.session; if (!s) { me = null; return null; }
+    const r = await sb.from('profiles').select('*').eq('id', s.user.id).maybeSingle();
+    me = r.data || null; return me;
+  };
+  return {
+    demo: false, canSetPassword: false,
+    async current() { return me || loadMe(); },
+    async teacherExists() { return ok(await sb.rpc('teacher_exists')); },
+    async signIn(ident, pw) {
+      const r = await sb.auth.signInWithPassword({ email: toEmail(ident), password: pw });
+      if (r.error) throw new Error('Zły login lub hasło / Wrong login or password');
+      const p = await loadMe();
+      if (!p) { await sb.auth.signOut(); throw new Error('To konto nie ma profilu w aplikacji.'); }
+      return p;
+    },
+    async signUpTeacher(name, email, pw) {
+      const r = await sb.auth.signUp({ email: email.trim(), password: pw });
+      if (r.error) throw new Error(r.error.message);
+      if (!r.data.session) throw new Error('Wyłącz „Confirm email” w Supabase (Authentication → Sign In / Providers → Email) i spróbuj ponownie.');
+      ok(await sb.from('profiles').insert({ id: r.data.user.id, role: 'teacher', name }));
+      return loadMe();
+    },
+    async signOut() { await sb.auth.signOut(); me = null; },
+    async students() { return ok(await sb.from('profiles').select('*').eq('role', 'student').order('name')); },
+    async createStudent(s) {
+      const tmp = createClient(URL_, KEY_, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'slowka-tmp' } });
+      const r = await tmp.auth.signUp({ email: toEmail(s.login), password: s.password });
+      if (r.error) throw new Error(/registered/i.test(r.error.message) ? 'Taki login już istnieje – wybierz inny.' : r.error.message);
+      const u = r.data.user;
+      if (!u || (u.identities && u.identities.length === 0)) throw new Error('Taki login już istnieje – wybierz inny.');
+      return ok(await sb.from('profiles').insert({ id: u.id, role: 'student', name: s.name, login: s.login, lang: s.lang, is_child: !!s.is_child }).select().single());
+    },
+    async updateStudent(id, patch) { ok(await sb.from('profiles').update(patch).eq('id', id)); },
+    async setMyLang(lang) { ok(await sb.rpc('set_my_lang', { p_lang: lang })); if (me) me.lang = lang; },
+    async setPassword() { throw new Error('Hasło ucznia zmienisz w Supabase: Authentication → Users.'); },
+    async deleteStudent(id) { ok(await sb.from('profiles').delete().eq('id', id)); },
+    async lessons(sid) { return ok(await sb.from('lessons').select('*').eq('student_id', sid).order('created_at', { ascending: false })); },
+    async createLesson(sid, title) { return ok(await sb.from('lessons').insert({ student_id: sid, title }).select().single()); },
+    async updateLesson(id, patch) { ok(await sb.from('lessons').update(patch).eq('id', id)); },
+    async deleteLesson(id) { ok(await sb.from('words').delete().eq('lesson_id', id)); ok(await sb.from('lessons').delete().eq('id', id)); },
+    async words(sid) { return ok(await sb.from('words').select('*').eq('student_id', sid).order('created_at').range(0, 4999)); },
+    async addWords(list) { return ok(await sb.from('words').insert(list).select()); },
+    async updateWord(id, patch) { ok(await sb.from('words').update(patch).eq('id', id)); },
+    async deleteWord(id) { ok(await sb.from('words').delete().eq('id', id)); },
+    async progress(sid) { return ok(await sb.from('progress').select('*').eq('student_id', sid).range(0, 4999)); },
+    async saveProgress(rec) { ok(await sb.from('progress').upsert(rec)); },
+    async logActivity(sid, a, c) { ok(await sb.rpc('log_activity', { p_day: dayStr(), p_answers: a, p_correct: c })); },
+    async activity(sid) { return ok(await sb.from('activity').select('*').eq('student_id', sid).order('day').range(0, 4999)); },
+    async overview() { return ok(await sb.rpc('teacher_overview')); }
+  };
+}
+
+/* ========== app state & routing ========== */
+const OPEN = new Set();
+let api = null, ME = null, view = 'login', P = {}, after = null, pending = null, S = null;
+const go = (v, p = {}) => { view = v; P = p; render(); window.scrollTo(0, 0); };
+async function render() {
+  after = null;
+  const slow = setTimeout(() => { $app.innerHTML = '<div class="spin"></div>'; }, 250);
+  try {
+    const html = await VIEWS[view](P);
+    clearTimeout(slow);
+    $app.innerHTML = html;
+    document.body.classList.toggle('kid', !!(ME && ME.role === 'student' && ME.is_child));
+    if (after) after();
+  } catch (e) {
+    clearTimeout(slow); console.error(e);
+    $app.innerHTML = `<div class="wrap"><div class="card stack"><h2>Coś poszło nie tak</h2><p class="mute">${esc(e.message || e)}</p><button class="btn pri" data-act="reload">Spróbuj ponownie</button></div></div>`;
+  }
+}
+function openModal(html) { $modal.innerHTML = `<div class="modal" data-act="modalBg"><div class="card stack pop" role="dialog" aria-modal="true">${html}</div></div>`; const f = $modal.querySelector('[autofocus]'); if (f) f.focus(); }
+function closeModal() { $modal.innerHTML = ''; }
+function confirmBox(title, text, yesLabel, fn) {
+  pending = fn;
+  openModal(`<h2>${esc(title)}</h2><p class="mute">${esc(text)}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-act="closeModal">Anuluj</button><button class="btn pri" data-act="confirmYes">${esc(yesLabel)}</button></div>`);
+}
+
+const topbar = (right = '') => `<header class="top"><div class="in"><button class="logo" data-act="homeBtn"><i>Ł</i>Słówka</button>${right}<span class="who">${esc(ME ? ME.name : '')}</span><button class="ico" data-act="logout" title="Wyloguj" aria-label="Wyloguj">${IC.out}</button></div></header>`;
+
+/* ========== verb conjugation ========== */
+const PERS = [['ja', 'ja'], ['ty', 'ty'], ['on', 'on / ona / ono'], ['my', 'my'], ['wy', 'wy'], ['oni', 'oni / one']];
+const hasForms = w => !!(w && w.forms && PERS.some(([k]) => w.forms[k]));
+const formsLine = w => PERS.map(([k]) => w.forms[k]).filter(Boolean).join(' · ');
+const conjTable = w => `<table class="conjv">${PERS.filter(([k]) => w.forms[k]).map(([k, lab]) => `<tr><th>${esc(lab)}</th><td>${esc(w.forms[k])}</td></tr>`).join('')}</table>`;
+function readForms(fd) { const f = {}; PERS.forEach(([k]) => { const v = String(fd.get('fo_' + k) || '').trim(); if (v) f[k] = v; }); return f; }
+let lastInput = null;
+document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('input.in-f')) lastInput = e.target; });
+
+/* ========== VIEWS ========== */
+const VIEWS = {};
+
+VIEWS.login = async () => {
+  if (!api.demo) {
+    const exists = await api.teacherExists().catch(() => true);
+    if (!exists) return VIEWS.setup();
+  }
+  let demo = '';
+  if (api.demo) {
+    const ps = await api.demoList();
+    demo = `<div class="demo">Tryb demo: dane zapisują się tylko w tej przeglądarce. Wejdź jednym kliknięciem:</div>
+    <div class="stack" style="margin-top:10px">${ps.map(p => `<button class="chip" data-act="demoAs" data-id="${esc(p.id)}"><span class="av" style="background:${p.role === 'teacher' ? '#1b1722' : avColor(p.id)}">${esc(p.name[0])}</span><span class="grow"><b>${esc(p.name)}</b><br><span class="small mute">${p.role === 'teacher' ? 'Panel nauczyciela' : 'Uczeń · ' + esc(LANGS[p.lang]) + (p.is_child ? ' · tryb dziecięcy' : '')}</span></span></button>`).join('')}</div>
+    <p class="small mute" style="margin-top:10px">Albo zaloguj się poniżej (np. login <b>emma</b>, hasło <b>demo</b>). <button class="btn ghost sm" data-act="resetDemo">Przywróć dane demo</button></p>`;
+  }
+  return `<div class="login"><div class="mark">Ł</div><h1>Słówka</h1><p class="mute" style="margin:6px 0 22px">Polish with Łukasz · Polish vocabulary · Vocabulario polaco · Польские слова · Польські слова</p>
+  ${demo}
+  <form class="card stack" data-form="login" style="margin-top:18px">
+    <div><label class="f" for="lg">Login / e-mail</label><input class="in-f" id="lg" name="ident" autocomplete="username" autocapitalize="none" required></div>
+    <div><label class="f" for="pw">Hasło / Password / Contraseña / Пароль</label><input class="in-f" id="pw" name="pw" type="password" autocomplete="current-password" required></div>
+    <button class="btn pri big" type="submit">Zaloguj · Log in</button>
+  </form></div>`;
+};
+
+VIEWS.setup = async () => `<div class="login"><div class="mark">Ł</div><h1>Pierwsze uruchomienie</h1><p class="mute" style="margin:6px 0 22px">Załóż konto nauczyciela. Później uczniów dodasz już w aplikacji.</p>
+  <form class="card stack" data-form="setup">
+    <div><label class="f" for="sn">Imię (widzą je uczniowie)</label><input class="in-f" id="sn" name="name" required></div>
+    <div><label class="f" for="se">E-mail</label><input class="in-f" id="se" name="email" type="email" required autocomplete="email"></div>
+    <div><label class="f" for="sp">Hasło (min. 6 znaków)</label><input class="in-f" id="sp" name="pw" type="password" minlength="6" required autocomplete="new-password"></div>
+    <button class="btn pri big" type="submit">Utwórz konto nauczyciela</button>
+  </form></div>`;
+
+/* ----- teacher ----- */
+VIEWS.tHome = async ({ q = '' }) => {
+  const [studs, ov] = await Promise.all([api.students(), api.overview()]);
+  const om = new Map(ov.map(o => [o.student_id, o]));
+  const list = studs.map(s => {
+    const o = om.get(s.id) || { words: 0, unverified: 0, due: 0, mastered: 0, days: [] };
+    const st = streakOf(o.days || []);
+    return `<button class="stu" data-act="openStudent" data-id="${esc(s.id)}" data-name="${esc(s.name.toLowerCase())}">
+      <span class="av" style="background:${avColor(s.id)}">${esc(s.name[0])}</span>
+      <span class="grow"><b>${esc(s.name)}</b> <span class="badge">${esc(s.lang.toUpperCase())}</span>${s.is_child ? ' <span class="badge amber">dziecko</span>' : ''}
+        <span class="stats small mute">${o.words} słówek · ${o.mastered} opanowanych · ${esc(relDay((o.days || [])[0]))}</span>
+        <span class="stats">${st >= 2 ? `<span class="badge ok">${st} dni z rzędu</span>` : ''}${o.due ? `<span class="badge">${o.due} do nauki</span>` : ''}${o.unverified ? `<span class="badge red">${o.unverified} od ucznia do sprawdzenia</span>` : ''}</span>
+      </span></button>`;
+  }).join('');
+  after = () => { const i = document.getElementById('sq'); if (i && q) { i.value = q; filterStudents(q); } };
+  return `${topbar()}<main class="wrap stack">
+    ${api.demo ? '<div class="demo">Tryb demo – po podłączeniu Supabase te same ekrany będą działać na prawdziwych kontach.</div>' : ''}
+    <div class="row"><h1 class="grow">Uczniowie</h1><button class="btn pri" data-act="newStudent">+ Dodaj ucznia</button></div>
+    ${studs.length > 5 ? '<input class="in-f" id="sq" placeholder="Szukaj ucznia…" data-input="filterStudents" autocomplete="off">' : ''}
+    ${studs.length ? `<div class="list" id="slist">${list}</div>` : '<div class="card empty">Nie masz jeszcze uczniów. Dodaj pierwszego – dostaniesz login i hasło do przekazania.</div>'}
+  </main>`;
+};
+function filterStudents(q) { q = q.toLowerCase().trim(); document.querySelectorAll('#slist .stu').forEach(b => { b.style.display = b.dataset.name.includes(q) ? '' : 'none'; }); }
+
+function studentForm(s = {}) {
+  return `<div class="grid2">
+    <div><label class="f" for="nn">Imię i nazwisko</label><input class="in-f" id="nn" name="name" required value="${esc(s.name || '')}" ${s.id ? '' : 'data-input="autoLogin"'} autofocus></div>
+    <div><label class="f" for="nl">Język ucznia</label><select class="in-f" id="nl" name="lang">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${s.lang === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+  </div>
+  <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" name="is_child" ${s.is_child ? 'checked' : ''} style="width:22px;height:22px"> <span><b>Tryb dziecięcy</b> <span class="mute small">– większe litery, więcej kolorów</span></span></label>`;
+}
+const PWW = ['kot', 'dom', 'las', 'sok', 'mak', 'lis', 'ser', 'rak', 'oko', 'ul'];
+const genPw = () => PWW[Math.floor(Math.random() * PWW.length)] + (1000 + Math.floor(Math.random() * 9000));
+
+VIEWS.tStudent = async ({ id, tab = 'words' }) => {
+  const studs = await api.students();
+  const s = studs.find(x => x.id === id);
+  if (!s) return VIEWS.tHome({});
+  const [lessons, words, prog] = await Promise.all([api.lessons(id), api.words(id), api.progress(id)]);
+  const pm = new Map(prog.map(p => [p.word_id, p]));
+  const tabs = [['words', `Słówka (${words.length})`], ['add', '+ Dodaj'], ['stats', 'Postępy'], ['settings', 'Ustawienia']];
+  let body = '';
+  if (tab === 'words') body = teacherWords(s, lessons, words, pm, studs);
+  if (tab === 'add') body = teacherAdd(s, lessons);
+  if (tab === 'stats') body = await teacherStats(s, words, pm);
+  if (tab === 'settings') body = teacherSettings(s);
+  return `${topbar()}<main class="wrap stack">
+    <div class="row"><button class="ico" data-act="homeBtn" aria-label="Wróć">${IC.back}</button><span class="av" style="background:${avColor(s.id)}">${esc(s.name[0])}</span><div class="grow"><h2>${esc(s.name)}</h2><span class="small mute">login: <b>${esc(s.login || '')}</b> · ${esc(LANGS[s.lang])}${s.is_child ? ' · tryb dziecięcy' : ''}</span></div></div>
+    <nav class="tabs">${tabs.map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-act="tab" data-tab="${k}">${l}</button>`).join('')}</nav>
+    ${body}</main>`;
+};
+
+function dots(box) { let h = '<span class="dots" title="Poziom ' + box + '/' + MAXBOX + '">'; for (let i = 1; i <= 5; i++) h += `<i class="${box >= i ? 'on' : ''}"></i>`; return h + '</span>'; }
+
+function wordRow(w, lang, pm, teacher) {
+  const p = pm.get(w.id);
+  const thumb = isImg(w.image_url) ? `<img class="thumb" src="${esc(w.image_url)}" alt="">` : '';
+  return `<div class="li">${thumb}<div class="grow"><span class="w">${esc(w.polish)}</span>${w.gender ? `<span class="g">${esc(GENDER[w.gender] || w.gender)}</span>` : ''}<div class="t">${esc(trOf(w, lang))}${w.note ? ' · <i>' + esc(w.note) + '</i>' : ''}</div>${hasForms(w) ? `<div class="forms">${esc(formsLine(w))}</div>` : ''}</div>
+    ${teacher ? (p ? dots(p.box) : '<span class="badge">nowe</span>') : ''}
+    <span class="act"><button class="ico" data-act="say" data-text="${esc(w.polish)}" aria-label="Wymowa">${IC.play}</button>${teacher ? `<button class="ico" data-act="editWord" data-id="${esc(w.id)}" aria-label="Edytuj">${IC.edit}</button>` : ''}</span></div>`;
+}
+
+function teacherWords(s, lessons, words, pm, studs) {
+  if (!words.length) return `<div class="card empty">Ten uczeń nie ma jeszcze słówek.<br><br><button class="btn pri" data-act="tab" data-tab="add">+ Dodaj słówka z lekcji</button></div>`;
+  const fromStudent = words.filter(w => w.source === 'student');
+  const unv = fromStudent.filter(w => !w.verified);
+  let h = '';
+  if (unv.length) h += `<div class="list"><div class="lh"><span class="grow">Od ucznia – do sprawdzenia</span><span class="badge red">${unv.length}</span></div>${unv.map(w => `<div class="li"><div class="grow"><span class="w">${esc(w.polish)}</span><div class="t">${esc(trOf(w, s.lang))}${w.note ? ' · <i>' + esc(w.note) + '</i>' : ''}</div></div><span class="act"><button class="ico" data-act="editWord" data-id="${esc(w.id)}" aria-label="Popraw">${IC.edit}</button><button class="ico" data-act="verify" data-id="${esc(w.id)}" aria-label="Zatwierdź" style="color:var(--ok)">${IC.ok}</button></span></div>`).join('')}</div>`;
+  for (const l of lessons) {
+    const ws = words.filter(w => w.lesson_id === l.id);
+    h += `<details class="list fold" data-lid="${esc(l.id)}" ${OPEN.has(l.id) ? 'open' : ''}><summary class="lh">${IC.chev}<span class="grow">${esc(l.title)} <span class="mute small">· ${ws.length}</span></span>
+      ${studs.length > 1 ? `<button class="btn sm ghost" data-act="copyLesson" data-id="${esc(l.id)}">Kopiuj…</button>` : ''}
+      <button class="ico" data-act="renameLesson" data-id="${esc(l.id)}" data-title="${esc(l.title)}" aria-label="Zmień nazwę">${IC.edit}</button>
+      <button class="ico" data-act="delLesson" data-id="${esc(l.id)}" data-n="${ws.length}" aria-label="Usuń lekcję">${IC.del}</button></summary>
+      ${ws.length ? ws.map(w => wordRow(w, s.lang, pm, true)).join('') : '<div class="li mute small">Pusta lekcja</div>'}</details>`;
+  }
+  const loose = words.filter(w => !w.lesson_id && !(w.source === 'student' && !w.verified));
+  if (loose.length) h += `<details class="list fold" data-lid="loose-${esc(s.id)}" ${OPEN.has('loose-' + s.id) ? 'open' : ''}><summary class="lh">${IC.chev}<span class="grow">Inne / dodane przez ucznia <span class="mute small">· ${loose.length}</span></span></summary>${loose.map(w => wordRow(w, s.lang, pm, true)).join('')}</details>`;
+  return h;
+}
+
+function lessonSelect(lessons) {
+  const today = dayStr();
+  const todays = lessons.find(l => l.created_at && dayStr(new Date(l.created_at)) === today);
+  const d = new Date();
+  return `<div class="grid2"><div><label class="f" for="ls">Lekcja</label><select class="in-f" id="ls" name="lesson" data-change="lessonPick">
+    <option value="__new" ${todays ? '' : 'selected'}>+ Nowa lekcja</option>
+    ${lessons.map(l => `<option value="${esc(l.id)}" ${todays && todays.id === l.id ? 'selected' : ''}>${esc(l.title)}</option>`).join('')}</select></div>
+    <div id="newLessonBox" ${todays ? 'hidden' : ''}><label class="f" for="lt">Nazwa nowej lekcji</label><input class="in-f" id="lt" name="ltitle" value="Lekcja ${z2(d.getDate())}.${z2(d.getMonth() + 1)}" placeholder="np. Lekcja 5 – Zakupy"></div></div>`;
+}
+
+function teacherAdd(s, lessons) {
+  const ln = LANGS[s.lang];
+  return `<form class="card stack" data-form="addOne">
+    ${lessonSelect(lessons)}
+    <div class="grid2"><div><label class="f" for="wp">Słowo po polsku</label><input class="in-f" id="wp" name="polish" required autocomplete="off" autocapitalize="none" autofocus></div>
+    <div><label class="f" for="wt">Tłumaczenie (${ln})</label><input class="in-f" id="wt" name="tr" autocomplete="off" required></div></div>
+    <details><summary>Więcej: rodzaj, przykład, notatka, obrazek</summary><div class="stack" style="margin-top:10px">${wordExtraFields({}, s.lang)}</div></details>
+    <button class="btn pri big" type="submit">Dodaj słówko</button>
+  </form>
+  <form class="card stack" data-form="addMany">
+    <div><h3>Wklej całą listę z lekcji</h3><p class="small mute">Jedno słówko w linii: <b>polski - tłumaczenie</b>. Opcjonalnie też przykład i notatka, rozdzielone średnikiem:<br><code>kawa (ż); coffee; Poproszę kawę.; biernik: kawę</code><br>Czasownik z całą odmianą: <code>pisać - to write: piszę, piszesz, pisze, piszemy, piszecie, piszą</code></p></div>
+    ${lessonSelect(lessons).replace(/id="ls"/, 'id="ls2"').replace(/id="newLessonBox"/, 'id="newLessonBox2"').replace(/id="lt"/, 'id="lt2"').replace(/for="ls"/, 'for="ls2"').replace(/for="lt"/, 'for="lt2"')}
+    <textarea class="in-f" name="list" data-input="previewList" placeholder="dzień dobry - good morning&#10;chleb (m) - bread&#10;woda (ż) - water"></textarea>
+    <p class="small mute" id="lpv">Rozpoznano 0 słówek.</p>
+    <button class="btn pri big" type="submit">Dodaj wszystkie</button>
+  </form>`;
+}
+
+function wordExtraFields(w, lang) {
+  return `<div class="grid2"><div><label class="f" for="wg">Rodzaj</label><select class="in-f" id="wg" name="gender"><option value="">—</option>${Object.entries(GENDER).map(([k, v]) => `<option value="${k}" ${w.gender === k ? 'selected' : ''}>${v === 'l.mn.' ? 'liczba mnoga' : v === 'm' ? 'męski (m)' : v === 'ż' ? 'żeński (ż)' : 'nijaki (n)'}</option>`).join('')}</select></div>
+    <div><label class="f" for="wn">Notatka (np. odmiana)</label><input class="in-f" id="wn" name="note" value="${esc(w.note || '')}" placeholder="biernik: kawę"></div></div>
+    <div><label class="f" for="we">Zdanie przykładowe (po polsku)</label><input class="in-f" id="we" name="example" value="${esc(w.example || '')}"></div>
+    <div><label class="f" for="wet">Tłumaczenie przykładu (${LANGS[lang]})</label><input class="in-f" id="wet" name="example_tr" value="${esc(exTrOf(w, lang))}"></div>
+    <div><label class="f" for="wi">Obrazek (opcjonalnie)</label>${isImg(w.image_url) ? `<div class="row"><img class="thumb" src="${esc(w.image_url)}" alt=""><label class="row small"><input type="checkbox" name="rmimg"> usuń obrazek</label></div>` : ''}<input class="in-f" id="wi" name="image" type="file" accept="image/*"></div>
+    <details ${hasForms(w) ? 'open' : ''}><summary>Odmiana czasownika (opcjonalnie)</summary><p class="small mute" style="margin:4px 0 8px">Wypełnione = czasownik ćwiczony jako jedna całość, z całą odmianą.</p><div class="grid2">${PERS.map(([k, lab]) => `<div><label class="f" for="fo_${k}">${lab}</label><input class="in-f" id="fo_${k}" name="fo_${k}" value="${esc((w.forms || {})[k] || '')}" autocomplete="off" autocapitalize="none"></div>`).join('')}</div></details>`;
+}
+
+async function teacherStats(s, words, pm) {
+  const act = await api.activity(s.id);
+  const am = new Map(act.map(a => [a.day, a]));
+  const days = []; for (let i = 13; i >= 0; i--) days.push(dayStr(addDays(new Date(), -i)));
+  const max = Math.max(5, ...days.map(d => (am.get(d) || {}).answers || 0));
+  const st = streakOf(act.filter(a => a.answers > 0).map(a => a.day));
+  const tot = act.reduce((a, x) => ({ a: a.a + x.answers, c: a.c + x.correct }), { a: 0, c: 0 });
+  const cnt = { m: 0, l: 0, w: 0, n: 0 };
+  words.forEach(w => { const p = pm.get(w.id); if (!p) cnt.n++; else if (p.box >= 4) cnt.m++; else if (p.box >= 1) cnt.l++; else cnt.w++; });
+  const N = Math.max(1, words.length);
+  const hard = words.map(w => ({ w, p: pm.get(w.id) })).filter(x => x.p && x.p.wrong > 0).sort((a, b) => (b.p.wrong / (b.p.wrong + b.p.correct)) - (a.p.wrong / (a.p.wrong + a.p.correct)) || b.p.wrong - a.p.wrong).slice(0, 8);
+  const seg = [['m', 'opanowane', 'var(--ok)'], ['l', 'w trakcie', 'var(--amber)'], ['w', 'sprawiają kłopot', 'var(--bad)'], ['n', 'jeszcze nie ćwiczone', 'var(--line)']];
+  return `<div class="card stack"><div class="row"><h3 class="grow">Ostatnie 14 dni</h3><span class="badge ok">${st} dni z rzędu</span></div>
+    <div class="bars">${days.map(d => { const a = (am.get(d) || {}).answers || 0; return `<div title="${d}: ${a} odpowiedzi"><i class="${a ? '' : 'z'}" style="height:${Math.max(2, a / max * 100)}%"></i><span>${+d.slice(8)}</span></div>`; }).join('')}</div>
+    <p class="small mute">Razem ${tot.a} odpowiedzi${tot.a ? `, ${Math.round(tot.c / tot.a * 100)}% poprawnych` : ''} (łącznie).</p></div>
+    <div class="card stack"><h3>Słówka (${words.length})</h3>
+    <div class="meter">${seg.map(([k, , c]) => `<i style="width:${cnt[k] / N * 100}%;background:${c}"></i>`).join('')}</div>
+    <div class="legend">${seg.map(([k, l, c]) => `<span style="--c:${c}">${l}: <b>${cnt[k]}</b></span>`).join('')}</div></div>
+    <div class="card stack"><h3>Najtrudniejsze słówka</h3>${hard.length ? `<div class="list">${hard.map(({ w, p }) => `<div class="li"><div class="grow"><span class="w">${esc(w.polish)}</span><div class="t">${esc(trOf(w, s.lang))}</div></div><span class="badge red">${p.wrong} błędów</span><span class="badge ok">${p.correct} dobrze</span></div>`).join('')}</div>` : '<p class="mute">Brak błędów – albo uczeń jeszcze nie ćwiczył.</p>'}</div>`;
+}
+
+function teacherSettings(s) {
+  return `<form class="card stack" data-form="saveStudent">${studentForm(s)}<button class="btn pri" type="submit">Zapisz zmiany</button></form>
+  <div class="card stack"><h3>Dane do logowania</h3><p class="small mute">Login: <b>${esc(s.login)}</b>. ${api.canSetPassword ? '' : 'Hasło możesz zmienić w panelu Supabase (Authentication → Users).'}</p>
+    ${api.canSetPassword ? `<form class="row" data-form="setPw"><input class="in-f grow" name="pw" value="${genPw()}" minlength="4" aria-label="Nowe hasło" style="width:auto"><button class="btn" type="submit">Ustaw nowe hasło</button></form>` : ''}
+    <button class="btn" data-act="shareCreds" data-id="${esc(s.id)}">${IC.copy} Wiadomość z linkiem do aplikacji</button></div>
+  <div class="card stack"><h3>Usuń ucznia</h3><p class="small mute">Usuwa ucznia razem ze wszystkimi jego słówkami i postępami.</p><button class="btn danger" data-act="delStudent">Usuń ucznia</button></div>`;
+}
+
+function credsText(s, pw) {
+  const url = location.href.split('#')[0];
+  const pwl = pw ? pw : '(…)';
+  if (s.lang === 'es') return `¡Hola ${s.name}! Aquí tienes la app para aprender las palabras de nuestras clases de polaco:\n${url}\nUsuario: ${s.login}\nContraseña: ${pwl}\nConsejo: añádela a la pantalla de inicio del móvil.`;
+  if (s.lang === 'uk') return `Привіт, ${s.name}! Ось застосунок для вивчення слів з наших уроків польської:\n${url}\nЛогін: ${s.login}\nПароль: ${pwl}\nПорада: додай його на головний екран телефону.`;
+  if (s.lang === 'ru') return `Привет, ${s.name}! Вот приложение для изучения слов с наших уроков польского:\n${url}\nЛогин: ${s.login}\nПароль: ${pwl}\nСовет: добавь его на главный экран телефона.`;
+  return `Hi ${s.name}! Here is the app for learning the words from our Polish lessons:\n${url}\nLogin: ${s.login}\nPassword: ${pwl}\nTip: add it to your phone's home screen.`;
+}
+
+/* ----- student ----- */
+IC.gear = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+IC.mic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5M8 22h8"/></svg>';
+IC.pairs = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="8" height="6" rx="2"/><rect x="14" y="14" width="8" height="6" rx="2"/><rect x="14" y="4" width="8" height="6" rx="2"/><rect x="2" y="14" width="8" height="6" rx="2"/><path d="M10 7h4M10 17h4"/></svg>';
+
+Object.entries({
+  en: { level:'Level', toNext:'XP to level', goal:'daily goal', goalDone:'Daily goal reached!', games:'Games', badges:'Badges', pairsT:'Match the pairs', pairsD:'Tap a Polish word, then its meaning. As fast as you can!', speakT:'Say it in Polish', speakD:'Practise pronunciation with the microphone', notEnough:'Learn a few words first', gapT:'Fill in the gap', scrT:'Put the sentence in order', clear:'Clear', speakQ:'Say it in Polish', tapMic:'Tap the microphone and speak', listening:'Listening…', heard:'I heard:', cantSpeak:"I can't speak now", noHear:"I didn't hear anything – try again", micBlocked:'Microphone is blocked – check browser permissions', time:'Time', mistakes:'Mistakes', best:'Best', again:'Play again', settings:'Settings', sounds:'Sound effects', micEx:'Speaking exercises (microphone)', goalL:'Daily goal (answers)', save:'Save', newBadge:'New badge!', xpEarned:'XP earned', tapFlip:'Tap the card to flip it', streakBest:'best combo', hintWord:'Word:' },
+  es: { level:'Nivel', toNext:'XP para el nivel', goal:'meta diaria', goalDone:'¡Meta diaria cumplida!', games:'Juegos', badges:'Insignias', pairsT:'Une las parejas', pairsD:'Toca una palabra polaca y luego su significado. ¡Lo más rápido posible!', speakT:'Dilo en polaco', speakD:'Practica la pronunciación con el micrófono', notEnough:'Primero aprende algunas palabras', gapT:'Completa el hueco', scrT:'Ordena la frase', clear:'Borrar', speakQ:'Dilo en polaco', tapMic:'Toca el micrófono y habla', listening:'Escuchando…', heard:'He oído:', cantSpeak:'Ahora no puedo hablar', noHear:'No he oído nada, inténtalo otra vez', micBlocked:'El micrófono está bloqueado: revisa los permisos del navegador', time:'Tiempo', mistakes:'Errores', best:'Récord', again:'Jugar otra vez', settings:'Ajustes', sounds:'Efectos de sonido', micEx:'Ejercicios orales (micrófono)', goalL:'Meta diaria (respuestas)', save:'Guardar', newBadge:'¡Nueva insignia!', xpEarned:'XP ganados', tapFlip:'Toca la tarjeta para darle la vuelta', streakBest:'mejor racha', hintWord:'Palabra:' },
+  ru: { level:'Уровень', toNext:'XP до уровня', goal:'цель на день', goalDone:'Цель на день выполнена!', games:'Игры', badges:'Значки', pairsT:'Найди пары', pairsD:'Нажми польское слово, а потом его значение. Как можно быстрее!', speakT:'Скажи по-польски', speakD:'Тренируй произношение с микрофоном', notEnough:'Сначала выучи несколько слов', gapT:'Заполни пропуск', scrT:'Составь предложение', clear:'Очистить', speakQ:'Скажи по-польски', tapMic:'Нажми на микрофон и говори', listening:'Слушаю…', heard:'Я услышал:', cantSpeak:'Сейчас не могу говорить', noHear:'Ничего не слышно – попробуй ещё раз', micBlocked:'Микрофон заблокирован – проверь разрешения браузера', time:'Время', mistakes:'Ошибки', best:'Рекорд', again:'Играть ещё', settings:'Настройки', sounds:'Звуковые эффекты', micEx:'Устные упражнения (микрофон)', goalL:'Цель на день (ответов)', save:'Сохранить', newBadge:'Новый значок!', xpEarned:'Получено XP', tapFlip:'Нажми на карточку, чтобы перевернуть', streakBest:'лучшая серия', hintWord:'Слово:' }
+}).forEach(([k, v]) => Object.assign(I18N[k], v));
+
+
+I18N.uk = { hi:'Привіт', learn:'Почати вчити', toReview:'вчити', streakL:'днів поспіль', mastered:'вивчено', home:'Головна', words:'Слова', mine:'Мої слова', logout:'Вийти', show:'Показати відповідь', knew:'Знаю', didnt:'Ще ні', check:'Перевірити', next:'Далі', correct:'Правильно!', wrong:'Не зовсім.', answerIs:'Правильна відповідь:', almost:'Правильно! Зверни увагу на польські літери:', typePl:'Напиши польською', choosePl:'Обери польське слово', chooseTr:'Що це означає?', listen:'Послухай і обери значення', flash:'Нове слово', flashOld:'Пам’ятаєш?', done:'Заняття завершено!', score:'правильних відповідей', backHome:'На головну', allDone:'Зараз нічого повторювати. Чудово!', practice:'Все одно потренуватися', add:'Додати слово', polish:'Слово польською', translation:'Переклад', note:'Нотатка (необов’язково)', added:'Додано. Викладач перевірить.', unchecked:'не перевірено', search:'Пошук…', noWords:'Слів поки немає. Викладач додасть їх після уроку.', example:'Приклад', mineHint:'Додавай слова, які зустрів сам – у фільмі, у магазині, у розмові.', quit:'Завершити', noMine:'Ти ще не додав слів.', del:'Видалити', typeHere:'Пиши тут…', mineL:'Мої слова', dontKnow:'Не знаю', lastLesson:'Останній урок', comeBack:'Повертайся завтра, щоб не перервати серію!', keep:'Так тримати!',
+  level:'Рівень', toNext:'XP до рівня', goal:'ціль на день', goalDone:'Ціль на день виконано!', games:'Ігри', badges:'Значки', pairsT:'Знайди пари', pairsD:'Натисни польське слово, а потім його значення. Якомога швидше!', speakT:'Скажи польською', speakD:'Тренуй вимову з мікрофоном', notEnough:'Спочатку вивчи кілька слів', gapT:'Заповни пропуск', scrT:'Склади речення', clear:'Очистити', speakQ:'Скажи польською', tapMic:'Натисни на мікрофон і говори', listening:'Слухаю…', heard:'Я почув:', cantSpeak:'Зараз не можу говорити', noHear:'Нічого не чути – спробуй ще раз', micBlocked:'Мікрофон заблоковано – перевір дозволи браузера', time:'Час', mistakes:'Помилки', best:'Рекорд', again:'Грати ще', settings:'Налаштування', sounds:'Звукові ефекти', micEx:'Усні вправи (мікрофон)', goalL:'Ціль на день (відповідей)', save:'Зберегти', newBadge:'Новий значок!', xpEarned:'Отримано XP', tapFlip:'Натисни на картку, щоб перевернути', streakBest:'найкраща серія', hintWord:'Слово:' };
+Object.entries({ en: ['Choose the correct form', 'Conjugate the verb'], es: ['Elige la forma correcta', 'Conjuga el verbo'], ru: ['Выбери правильную форму', 'Заполни спряжение'], uk: ['Обери правильну форму', 'Заповни дієвідміну'] }).forEach(([k, [a, b]]) => { I18N[k].conjPick = a; I18N[k].conjFill = b; });
+const NATIVE = { en: 'English', es: 'Español', ru: 'Русский', uk: 'Українська' };
+Object.entries({ en: 'Language', es: 'Idioma', ru: 'Язык', uk: 'Мова' }).forEach(([k, v]) => { I18N[k].langL = v; });
+const snav = cur => `<nav class="nav"><div class="in">${[['sHome', IC.home, t('home')], ['sWords', IC.book, t('words')], ['sMine', IC.plus, t('mine')]].map(([v, i, l]) => `<button class="${cur === v ? 'on' : ''}" data-act="nav" data-v="${v}">${i}${esc(l)}</button>`).join('')}</div></nav>`;
+const stop = () => `<header class="top"><div class="in"><button class="logo" data-act="nav" data-v="sHome"><i>Ł</i>Słówka</button><span class="who">${esc(ME.name)}</span><button class="ico" data-act="sSettings" title="${esc(t('settings'))}" aria-label="${esc(t('settings'))}">${IC.gear}</button><button class="ico" data-act="logout" title="${esc(t('logout'))}" aria-label="${esc(t('logout'))}">${IC.out}</button></div></header>`;
+
+function plural(n, lang) {
+  if (lang === 'uk') { const a = n % 10, b = n % 100; return (a === 1 && b !== 11) ? 'день поспіль' : (a >= 2 && a <= 4 && (b < 10 || b >= 20)) ? 'дні поспіль' : 'днів поспіль'; }
+  if (lang !== 'ru') return n === 1 ? ({ en: 'day in a row', es: 'día seguido' }[lang] || t('streakL')) : t('streakL');
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'день подряд';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return 'дня подряд';
+  return 'дней подряд';
+}
+
+/* ----- preferences (per student, per device) ----- */
+const prefKey = () => 'slowka-prefs-' + (ME ? ME.id : '');
+function getPrefs() { let p = {}; try { p = JSON.parse(localStorage.getItem(prefKey()) || '{}'); } catch (e) {} return { goal: p.goal || 20, sfx: p.sfx !== false, mic: p.mic !== false }; }
+function setPrefs(p) { try { localStorage.setItem(prefKey(), JSON.stringify(p)); } catch (e) {} }
+
+/* ----- sound effects & confetti ----- */
+let AC = null;
+function chime(ok) {
+  if (!ok) { try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} }
+  if (!getPrefs().sfx) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t0 = AC.currentTime, notes = ok ? [659, 988] : [311, 233];
+    notes.forEach((f, i) => {
+      const o = AC.createOscillator(), g = AC.createGain(), s = t0 + i * 0.09;
+      o.type = ok ? 'sine' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.16, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.2);
+      o.connect(g); g.connect(AC.destination); o.start(s); o.stop(s + 0.22);
+    });
+  } catch (e) {}
+}
+function confetti() {
+  try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  const c = document.createElement('canvas'); c.className = 'confetti'; document.body.appendChild(c);
+  const W = c.width = innerWidth, H = c.height = innerHeight, ctx = c.getContext('2d');
+  const cols = ['#D4AF37', '#EDD27E', '#1E6B47', '#2C8A5E', '#E3C46A', '#ffffff'];
+  const P = Array.from({ length: 150 }, () => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.4, y: H * 0.35, vx: (Math.random() - 0.5) * 13, vy: -Math.random() * 13 - 4, r: Math.random() * 7 + 4, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6, va: (Math.random() - 0.5) * 0.3 }));
+  const t0 = performance.now(); let last = t0;
+  const f = now => {
+    const dt = Math.min(32, now - last) / 16; last = now;
+    ctx.clearRect(0, 0, W, H);
+    for (const p of P) { p.vy += 0.35 * dt; p.vx *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 3, p.r, p.r * 0.6); ctx.restore(); }
+    if (now - t0 < 2800) requestAnimationFrame(f); else c.remove();
+  };
+  requestAnimationFrame(f);
+}
+
+/* ----- stats, levels, badges ----- */
+function computeStats(words, prog, act) {
+  const days = act.filter(a => a.answers > 0).map(a => a.day).sort();
+  let max = 0, run = 0, prev = null;
+  for (const d of days) { run = (prev && dayStr(addDays(new Date(prev + 'T12:00:00'), 1)) === d) ? run + 1 : 1; max = Math.max(max, run); prev = d; }
+  const goal = getPrefs().goal;
+  return {
+    xp: act.reduce((s, a) => s + a.correct * 10 + (a.answers - a.correct) * 2, 0),
+    answers: act.reduce((s, a) => s + a.answers, 0),
+    today: (act.find(a => a.day === dayStr()) || { answers: 0 }).answers,
+    streak: streakOf(days), maxStreak: max, days: new Set(days),
+    mastered: prog.filter(p => p.box >= 4).length,
+    own: words.filter(w => w.source === 'student').length,
+    goal, goalHit: act.some(a => a.answers >= goal)
+  };
+}
+async function loadStats() { const [w, p, a] = await Promise.all([api.words(ME.id), api.progress(ME.id), api.activity(ME.id)]); return computeStats(w, p, a); }
+function lvlOf(xp) { let n = 1; while (50 * n * (n + 1) <= xp) n++; const cur = 50 * n * (n - 1), next = 50 * n * (n + 1); return { n, next, left: next - xp, pct: Math.round((xp - cur) / (next - cur) * 100) }; }
+const LT = o => o[ME.lang] || o.en;
+const BADGES = [
+  { id: 'first', i: '🎯', t: { en: 'First steps', es: 'Primeros pasos', ru: 'Первые шаги' }, d: { en: 'Answer your first question', es: 'Responde tu primera pregunta', ru: 'Ответь на первый вопрос' }, ok: s => s.answers >= 1 },
+  { id: 'goal', i: '⭐', t: { en: 'Goal!', es: '¡Meta!', ru: 'Цель!' }, d: { en: 'Reach your daily goal', es: 'Cumple tu meta diaria', ru: 'Выполни цель на день' }, ok: s => s.goalHit },
+  { id: 's3', i: '🔥', t: { en: '3 days', es: '3 días', ru: '3 дня' }, d: { en: 'Learn 3 days in a row', es: 'Aprende 3 días seguidos', ru: 'Учись 3 дня подряд' }, ok: s => s.maxStreak >= 3 },
+  { id: 's7', i: '🔥', t: { en: '7 days', es: '7 días', ru: '7 дней' }, d: { en: 'Learn 7 days in a row', es: 'Aprende 7 días seguidos', ru: 'Учись 7 дней подряд' }, ok: s => s.maxStreak >= 7 },
+  { id: 's30', i: '🏆', t: { en: '30 days', es: '30 días', ru: '30 дней' }, d: { en: 'Learn 30 days in a row', es: 'Aprende 30 días seguidos', ru: 'Учись 30 дней подряд' }, ok: s => s.maxStreak >= 30 },
+  { id: 'w10', i: '📚', t: { en: '10 words', es: '10 palabras', ru: '10 слов' }, d: { en: 'Learn 10 words well', es: 'Aprende bien 10 palabras', ru: 'Хорошо выучи 10 слов' }, ok: s => s.mastered >= 10 },
+  { id: 'w50', i: '🎓', t: { en: '50 words', es: '50 palabras', ru: '50 слов' }, d: { en: 'Learn 50 words well', es: 'Aprende bien 50 palabras', ru: 'Хорошо выучи 50 слов' }, ok: s => s.mastered >= 50 },
+  { id: 'w100', i: '👑', t: { en: '100 words', es: '100 palabras', ru: '100 слов' }, d: { en: 'Learn 100 words well', es: 'Aprende bien 100 palabras', ru: 'Хорошо выучи 100 слов' }, ok: s => s.mastered >= 100 },
+  { id: 'a100', i: '💪', t: { en: '100 answers', es: '100 respuestas', ru: '100 ответов' }, d: { en: 'Give 100 answers', es: 'Da 100 respuestas', ru: 'Дай 100 ответов' }, ok: s => s.answers >= 100 },
+  { id: 'a1000', i: '🚀', t: { en: '1000 answers', es: '1000 respuestas', ru: '1000 ответов' }, d: { en: 'Give 1000 answers', es: 'Da 1000 respuestas', ru: 'Дай 1000 ответов' }, ok: s => s.answers >= 1000 },
+  { id: 'own5', i: '✍️', t: { en: 'Collector', es: 'Coleccionista', ru: 'Коллекционер' }, d: { en: 'Add 5 of your own words', es: 'Añade 5 palabras tuyas', ru: 'Добавь 5 своих слов' }, ok: s => s.own >= 5 }
+];
+
+{ const U = {"first": ["Перші кроки", "Дай першу відповідь"], "goal": ["Ціль!", "Виконай ціль на день"], "s3": ["3 дні", "Вчися 3 дні поспіль"], "s7": ["7 днів", "Вчися 7 днів поспіль"], "s30": ["30 днів", "Вчися 30 днів поспіль"], "w10": ["10 слів", "Добре вивчи 10 слів"], "w50": ["50 слів", "Добре вивчи 50 слів"], "w100": ["100 слів", "Добре вивчи 100 слів"], "a100": ["100 відповідей", "Дай 100 відповідей"], "a1000": ["1000 відповідей", "Дай 1000 відповідей"], "own5": ["Колекціонер", "Додай 5 своїх слів"]}; BADGES.forEach(b => { if (U[b.id]) { b.t.uk = U[b.id][0]; b.d.uk = U[b.id][1]; } }); }
+/* ----- speech recognition ----- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const canListen = () => !!SR;
+let noMic = false, REC = null;
+function saidRight(alts, polish) {
+  const vs = polish.split('/').map(norm).filter(Boolean).map(stripPl);
+  return alts.some(a => { const x = stripPl(norm(a)); return vs.some(v => x === v || (' ' + x + ' ').includes(' ' + v + ' ')); });
+}
+
+/* ----- exercise helpers ----- */
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const gapRe = w => new RegExp('(^|[^\\p{L}])(' + escRe(w.polish.trim()) + ')(?=$|[^\\p{L}])', 'iu');
+const canGap = w => !!(w.example && !w.polish.includes('/') && gapRe(w).test(w.example));
+const tokensOf = w => String(w.example || '').trim().split(/\s+/).filter(Boolean);
+const canScramble = w => { const n = tokensOf(w).length; return n >= 3 && n <= 9; };
+
+/* ----- home ----- */
+VIEWS.sHome = async () => {
+  const [words, prog, act, lessons] = await Promise.all([api.words(ME.id), api.progress(ME.id), api.activity(ME.id), api.lessons(ME.id)]);
+  const pm = new Map(prog.map(p => [p.word_id, p])); const now = Date.now();
+  const due = words.filter(w => { const p = pm.get(w.id); return !p || new Date(p.due_at).getTime() <= now; }).length;
+  const st = computeStats(words, prog, act);
+  const R = 34, C = 2 * Math.PI * R, gp = Math.min(1, st.today / st.goal);
+  const td = new Date(); const dow = (td.getDay() + 6) % 7;
+  let wf; try { wf = new Intl.DateTimeFormat(ME.lang, { weekday: 'narrow' }); } catch (e) { wf = { format: d => 'MTWTFSS'[(d.getDay() + 6) % 7] }; }
+  const week = Array.from({ length: 7 }, (_, i) => { const d = addDays(td, i - dow); const ds = dayStr(d); return `<div class="wd ${st.days.has(ds) ? 'on' : ''} ${i === dow ? 'today' : ''}"><span>${esc(wf.format(d))}</span><i>${st.days.has(ds) ? '✓' : ''}</i></div>`; }).join('');
+  const last = lessons[0]; const lw = last ? words.filter(w => w.lesson_id === last.id) : [];
+  const seen = words.filter(w => pm.has(w.id)).length;
+  if (st.today >= st.goal && !sessionStorage.getItem('goal-' + ME.id + dayStr())) { try { sessionStorage.setItem('goal-' + ME.id + dayStr(), '1'); } catch (e) {} after = () => { confetti(); toast(t('goalDone')); }; }
+  return `${stop()}<main class="wrap stack">
+    <section class="hero"><div class="deck"><span></span><span></span><span></span></div>
+      <div class="hrow"><div class="grow">
+        <h1>${esc(t('hi'))}, <b>${esc(ME.name.split(' ')[0])}</b>${ME.is_child ? ' 👋' : ''}</h1>
+      </div>
+      <div class="ring" title="${esc(t('goal'))}"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="rt" cx="42" cy="42" r="${R}"/><circle class="rf" cx="42" cy="42" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - gp)).toFixed(1)}"/></svg><span><b>${Math.min(st.today, 999)}</b>/${st.goal}<br>${esc(t('goal'))}</span></div></div>
+      <div class="kpis"><div class="kpi"><b>${st.streak}${st.streak ? ' 🔥' : ''}</b><span>${esc(plural(st.streak, ME.lang))}</span></div><div class="kpi"><b>${due}</b><span>${esc(t('toReview'))}</span></div><div class="kpi"><b>${st.mastered}</b><span>${esc(t('mastered'))}</span></div></div>
+      ${words.length ? `<button class="btn big" data-act="startLearn">${esc(due ? t('learn') : t('practice'))}</button>` : ''}
+    </section>
+    ${!words.length ? `<div class="card empty">${esc(t('noWords'))}</div>` : ''}
+    <div class="card week">${week}</div>
+    ${words.length ? `<h2 class="sec">${esc(t('games'))}</h2><div class="games">
+      <button class="game" data-act="startPairs" ${words.length < 3 ? 'disabled' : ''}><span class="gi">${IC.pairs}</span><b>${esc(t('pairsT'))}</b><span>${esc(words.length < 3 ? t('notEnough') : t('pairsD'))}</span></button>
+      ${canListen() ? `<button class="game" data-act="startSpeak" ${seen < 1 ? 'disabled' : ''}><span class="gi">${IC.mic}</span><b>${esc(t('speakT'))}</b><span>${esc(seen < 1 ? t('notEnough') : t('speakD'))}</span></button>` : ''}
+    </div>` : ''}
+    ${last ? `<details class="list fold" data-lid="home-${esc(last.id)}" ${OPEN.has('home-' + last.id) ? 'open' : ''}><summary class="lh">${IC.chev}<span class="grow">${esc(t('lastLesson'))}: ${esc(last.title)} <span class="mute small">· ${lw.length}</span></span></summary>${lw.slice(0, 6).map(w => wordRow(w, ME.lang, pm, false)).join('')}${lw.length > 6 ? `<button class="btn ghost" style="width:100%" data-act="nav" data-v="sWords">+${lw.length - 6} …</button>` : ''}</details>` : ''}
+  </main>${snav('sHome')}`;
+};
+
+VIEWS.sWords = async () => {
+  const [words, lessons] = await Promise.all([api.words(ME.id), api.lessons(ME.id)]);
+  let h = '';
+  const fold = (id, title, ws) => `<details class="list fold" data-lid="${esc(id)}" ${OPEN.has(id) ? 'open' : ''}><summary class="lh">${IC.chev}<span class="grow">${esc(title)} <span class="mute small">· ${ws.length}</span></span></summary>${ws.map(w => sWordRow(w)).join('')}</details>`;
+  for (const l of lessons) { const ws = words.filter(w => w.lesson_id === l.id); if (ws.length) h += fold(l.id, l.title, ws); }
+  const own = words.filter(w => !w.lesson_id);
+  if (own.length) h += fold('own-' + ME.id, t('mineL'), own);
+  return `${stop()}<main class="wrap stack"><h1>${esc(t('words'))}</h1>
+    ${words.length > 8 ? `<input class="in-f" placeholder="${esc(t('search'))}" data-input="filterWords" autocomplete="off">` : ''}
+    ${h || `<div class="card empty">${esc(t('noWords'))}</div>`}</main>${snav('sWords')}`;
+};
+function sWordRow(w) {
+  const thumb = isImg(w.image_url) ? `<img class="thumb" src="${esc(w.image_url)}" alt="">` : '';
+  const ex = w.example ? `<div class="t"><b>${esc(w.example)}</b>${exTrOf(w, ME.lang) ? ' – ' + esc(exTrOf(w, ME.lang)) : ''}</div>` : '';
+  return `<div class="li" data-s="${esc((w.polish + ' ' + trOf(w, ME.lang)).toLowerCase())}">${thumb}<div class="grow"><span class="w">${esc(w.polish)}</span>${w.gender ? `<span class="g">${esc(GENDER[w.gender])}</span>` : ''}${w.source === 'student' && !w.verified ? ` <span class="badge amber">${esc(t('unchecked'))}</span>` : ''}<div class="t">${esc(trOf(w, ME.lang))}${w.note ? ' · <i>' + esc(w.note) + '</i>' : ''}</div>${hasForms(w) ? `<div class="forms">${esc(formsLine(w))}</div>` : ''}${ex}</div><span class="act"><button class="ico" data-act="say" data-text="${esc(w.polish)}" aria-label="play">${IC.play}</button></span></div>`;
+}
+
+VIEWS.sMine = async () => {
+  const words = (await api.words(ME.id)).filter(w => w.source === 'student').reverse();
+  return `${stop()}<main class="wrap stack"><h1>${esc(t('mine'))}</h1><p class="mute">${esc(t('mineHint'))}</p>
+    <form class="card stack" data-form="addMine">
+      <div><label class="f" for="mp">${esc(t('polish'))}</label><input class="in-f" id="mp" name="polish" required autocomplete="off" autocapitalize="none"></div>
+      <div><label class="f" for="mt">${esc(t('translation'))}</label><input class="in-f" id="mt" name="tr" required autocomplete="off"></div>
+      <div><label class="f" for="mn">${esc(t('note'))}</label><input class="in-f" id="mn" name="note" autocomplete="off"></div>
+      <button class="btn pri big" type="submit">${esc(t('add'))}</button></form>
+    ${words.length ? `<div class="list">${words.map(w => `<div class="li"><div class="grow"><span class="w">${esc(w.polish)}</span> ${w.verified ? `<span class="badge ok">✓</span>` : `<span class="badge amber">${esc(t('unchecked'))}</span>`}<div class="t">${esc(trOf(w, ME.lang))}${w.note ? ' · <i>' + esc(w.note) + '</i>' : ''}</div></div><span class="act"><button class="ico" data-act="say" data-text="${esc(w.polish)}" aria-label="play">${IC.play}</button>${!w.verified ? `<button class="ico" data-act="delMine" data-id="${esc(w.id)}" aria-label="${esc(t('del'))}">${IC.del}</button>` : ''}</span></div>`).join('')}</div>` : `<p class="mute" style="text-align:center">${esc(t('noMine'))}</p>`}
+  </main>${snav('sMine')}`;
+};
+
+/* ----- learning session ----- */
+function pickType(w, pm, n) {
+  const p = pm.get(w.id); const box = p ? p.box : -1;
+  if (box < 0) return 'flash';
+  if (hasForms(w)) return box <= 1 ? 'conjPick' : (Math.random() < 0.7 ? 'conj' : 'conjPick');
+  const mic = canListen() && getPrefs().mic && !noMic;
+  if (n < 4) { if (box >= 3 && canScramble(w) && Math.random() < 0.4) return 'scramble'; return box >= 3 ? 'type' : 'flash'; }
+  if (box === 0) return 'choosePl';
+  const pool = [];
+  if (box === 1) pool.push('choosePl', 'chooseTr');
+  if (box === 2) pool.push(canSpeak() ? 'listen' : 'chooseTr', 'choosePl');
+  if (box >= 3) pool.push('type', 'type');
+  if (box >= 5) pool.push(canSpeak() ? 'listen' : 'chooseTr');
+  if (box >= 2 && canGap(w)) pool.push('gap');
+  if (box >= 3 && canScramble(w)) pool.push('scramble');
+  if (box >= 2 && mic) pool.push('speak');
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function newSession(words, pm, items, mode) {
+  return { all: words, pm, queue: items, i: 0, ok: 0, total: 0, xp: 0, combo: 0, bestCombo: 0, answered: false, opts: null, mode, pend: [] };
+}
+async function startLearn() {
+  const [words, prog, act] = await Promise.all([api.words(ME.id), api.progress(ME.id), api.activity(ME.id)]);
+  const pm = new Map(prog.map(p => [p.word_id, p])); const now = Date.now();
+  const due = words.filter(w => pm.has(w.id) && new Date(pm.get(w.id).due_at).getTime() <= now).sort((a, b) => new Date(pm.get(a.id).due_at) - new Date(pm.get(b.id).due_at)).slice(0, 20);
+  const fresh = words.filter(w => !pm.has(w.id)).slice(0, Math.max(0, Math.min(10, 20 - due.length)));
+  let items = [...due, ...fresh];
+  if (!items.length) items = shuffle(words.slice()).sort((a, b) => (pm.get(a.id)?.box ?? 0) - (pm.get(b.id)?.box ?? 0)).slice(0, 10);
+  items = shuffle(items);
+  items.sort((a, b) => (pm.has(a.id) ? 1 : 0) - (pm.has(b.id) ? 1 : 0));
+  S = newSession(words, pm, items.map(w => ({ w, type: pickType(w, pm, words.length) })), 'learn');
+  S.badges0 = new Set(BADGES.filter(b => b.ok(computeStats(words, prog, act))).map(b => b.id));
+  go('sLearn');
+}
+async function startSpeak() {
+  const [words, prog, act] = await Promise.all([api.words(ME.id), api.progress(ME.id), api.activity(ME.id)]);
+  const pm = new Map(prog.map(p => [p.word_id, p]));
+  const pool = shuffle(words.filter(w => pm.has(w.id))).slice(0, 8);
+  if (!pool.length) return toast(t('notEnough'));
+  noMic = false;
+  S = newSession(words, pm, pool.map(w => ({ w, type: 'speak' })), 'speak');
+  S.badges0 = new Set(BADGES.filter(b => b.ok(computeStats(words, prog, act))).map(b => b.id));
+  go('sLearn');
+}
+function makeOpts(w, field) {
+  const val = x => field === 'pl' ? x.polish : trOf(x, ME.lang);
+  const right = val(w);
+  const pool = shuffle(S.all.filter(x => x.id !== w.id && val(x) !== right && val(x) !== '—'));
+  const seen = new Set([norm(right)]); const out = [right];
+  for (const x of pool) { const v = val(x); if (!seen.has(norm(v))) { seen.add(norm(v)); out.push(v); } if (out.length === 4) break; }
+  return shuffle(out);
+}
+
+VIEWS.sLearn = async () => {
+  if (!S) return VIEWS.sHome({});
+  if (S.i >= S.queue.length) return learnDone();
+  const it = S.queue[S.i]; const w = it.w; const L = ME.lang;
+  if (it.type === 'gap' && !canGap(w)) it.type = 'choosePl';
+  if (it.type === 'scramble' && !canScramble(w)) it.type = 'type';
+  if (it.type === 'speak' && !canListen()) it.type = 'type';
+  if ((it.type === 'conj' || it.type === 'conjPick') && !hasForms(w)) it.type = 'choosePl';
+  if (hasForms(w) && !['flash', 'conj', 'conjPick'].includes(it.type)) it.type = 'conjPick';
+  const pct = Math.round(S.i / S.queue.length * 100);
+  const head = `<div class="row" style="margin-bottom:16px"><button class="ico" data-act="quitLearn" aria-label="${esc(t('quit'))}">${IC.back}</button><div class="prog grow"><i style="width:${pct}%"></i></div>${S.combo >= 3 ? `<span class="combo">🔥 ${S.combo}</span>` : ''}<span class="small mute">${S.i + 1}/${S.queue.length}</span></div>`;
+  const img = isImg(w.image_url) ? `<img src="${esc(w.image_url)}" alt="">` : '';
+  const g = w.gender ? `<span class="g">${esc(GENDER[w.gender])}</span>` : '';
+  const sayBtn = (cls = '') => `<button class="say ${cls}" data-act="say" data-text="${esc(w.polish)}" aria-label="play">${IC.play}</button>`;
+  const ex = w.example ? `<p class="ex"><b>${esc(w.example)}</b>${exTrOf(w, L) ? '<br>' + esc(exTrOf(w, L)) : ''}</p>` : '';
+  const note = w.note ? `<p class="ex"><i>${esc(w.note)}</i></p>` : '';
+  let card = '', ctrl = '';
+  if (it.type === 'flash') {
+    const isNew = !S.pm.has(w.id) && !it.retry;
+    const front = `<div class="face fc"><span class="lab">${esc(isNew ? t('flash') : t('flashOld'))}</span>${img}<div class="pl">${esc(w.polish)}${g}</div>${sayBtn()}<span class="hint">${esc(t('tapFlip'))}</span></div>`;
+    const back = `<div class="face fc back"><div class="pl" style="font-size:28px">${esc(w.polish)}${g}</div><div class="tr">${esc(trOf(w, L))}</div>${hasForms(w) ? conjTable(w) : ''}${ex}${note}${sayBtn()}</div>`;
+    card = `<div class="flip pop ${S.answered ? 'on' : ''}" data-act="reveal"><div class="inner">${front}${back}</div></div>`;
+    ctrl = `<div id="ctlA" ${S.answered ? 'hidden' : ''}><button class="btn pri big" data-act="reveal">${esc(t('show'))}</button></div>
+      <div id="ctlB" class="grid2" ${S.answered ? '' : 'hidden'}><button class="btn big" data-act="grade" data-ok="0">${esc(t('didnt'))}</button><button class="btn pri big" data-act="grade" data-ok="1">${esc(t('knew'))}</button></div>`;
+    after = () => { if (isNew && !S.answered && canSpeak()) speak(w.polish); };
+  } else if (['choosePl', 'chooseTr', 'listen', 'gap'].includes(it.type)) {
+    const field = (it.type === 'choosePl' || it.type === 'gap') ? 'pl' : 'tr';
+    if (!S.opts) S.opts = makeOpts(w, field);
+    const right = field === 'pl' ? w.polish : trOf(w, L);
+    let prompt, lab = t(it.type === 'gap' ? 'gapT' : it.type);
+    if (it.type === 'choosePl') prompt = `<div class="pl">${esc(trOf(w, L))}</div>${img}`;
+    else if (it.type === 'chooseTr') prompt = `<div class="pl">${esc(w.polish)}${g}</div>${img}${sayBtn()}`;
+    else if (it.type === 'listen') prompt = sayBtn('huge') + (S.answered ? `<div class="pl" style="font-size:28px">${esc(w.polish)}${g}</div>` : '');
+    else {
+      const m = w.example.match(gapRe(w));
+      const i0 = m.index + m[1].length, i1 = i0 + m[2].length;
+      const mid = S.answered ? `<u>${esc(w.example.slice(i0, i1))}</u>` : '<u>&nbsp;?&nbsp;</u>';
+      prompt = `<p class="gapS">${esc(w.example.slice(0, i0))}${mid}${esc(w.example.slice(i1))}</p>${exTrOf(w, L) ? `<p class="ex">${esc(exTrOf(w, L))}</p>` : ''}`;
+    }
+    card = `<div class="fc pop"><span class="lab">${esc(lab)}</span>${prompt}</div>`;
+    ctrl = `<div class="opts">${S.opts.map((o, i) => { let c = ''; if (S.answered) { if (o === right) c = 'ok'; else if (i === S.picked) c = 'bad'; } return `<button class="opt ${c}" data-act="pick" data-i="${i}" ${S.answered ? 'disabled' : ''}>${esc(o)}</button>`; }).join('')}</div>` + (S.answered ? feedback(it, w) : '');
+    after = () => { if (it.type === 'listen' && !S.answered) speak(w.polish); };
+  } else if (it.type === 'conjPick') {
+    if (!S.cp) {
+      const ks = PERS.filter(([k]) => w.forms[k]); const [k, lab] = ks[Math.floor(Math.random() * ks.length)]; const right = w.forms[k];
+      const others = shuffle([...new Set(Object.values(w.forms).filter(f => f && norm(f) !== norm(right)))]).slice(0, 3);
+      S.cp = { k, lab, right, opts: shuffle([right, ...others]) };
+    }
+    card = `<div class="fc pop"><span class="lab">${esc(t('conjPick'))}</span><div class="tr" style="font-size:18px">${esc(w.polish)} – ${esc(trOf(w, L))}</div><div class="pl">${esc(S.cp.lab)} <u class="blank">${S.answered ? esc(S.cp.right) : '&nbsp;?&nbsp;'}</u></div></div>`;
+    ctrl = `<div class="opts">${S.cp.opts.map((o, i) => { let c = ''; if (S.answered) { if (o === S.cp.right) c = 'ok'; else if (i === S.picked) c = 'bad'; } return `<button class="opt ${c}" data-act="pickConj" data-i="${i}" ${S.answered ? 'disabled' : ''}>${esc(o)}</button>`; }).join('')}</div>` + (S.answered ? feedback(it, w) : '');
+  } else if (it.type === 'conj') {
+    const ks = PERS.filter(([k]) => w.forms[k]);
+    card = `<div class="fc pop" style="min-height:0"><span class="lab">${esc(t('conjFill'))}</span><div class="pl" style="font-size:32px">${esc(w.polish)}</div><div class="tr">${esc(trOf(w, L))}</div></div>`;
+    ctrl = `<form data-form="conjAns" class="stack"><table class="conj">${ks.map(([k, lab]) => { const r = S.cj && S.cj[k]; return `<tr><th>${esc(lab)}</th><td><input class="in-f ${r ? (r.ok ? 'ok' : 'bad') : ''}" name="f_${k}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(r ? r.v : '')}" ${S.answered ? 'readonly' : ''}>${r && (!r.ok || r.loose) ? `<span class="fix">${esc(w.forms[k])}</span>` : ''}</td></tr>`; }).join('')}</table>
+      ${S.answered ? feedback(it, w) : `<div class="plk">${'ąćęłńóśźż'.split('').map(c => `<button type="button" data-act="plk" data-c="${c}">${c}</button>`).join('')}</div>` + `<div class="grid2"><button type="button" class="btn big" data-act="conjGiveUp">${esc(t('dontKnow'))}</button><button class="btn pri big" type="submit">${esc(t('check'))}</button></div>`}</form>`;
+    after = () => { const i = document.querySelector('.conj input'); if (i && !S.answered) i.focus(); };
+  } else if (it.type === 'type') {
+    card = `<div class="fc pop"><span class="lab">${esc(t('typePl'))}</span>${img}<div class="pl">${esc(trOf(w, L))}</div>${S.answered ? sayBtn() : ''}</div>`;
+    ctrl = `<form data-form="typeAns" class="stack"><input class="in-f ans ${S.answered ? (S.lastOk ? 'ok' : 'bad') : ''}" id="ta" name="a" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${esc(t('typeHere'))}" value="${esc(S.typed || '')}" ${S.answered ? 'readonly' : ''}>
+      ${S.answered ? feedback(it, w) : `<div class="plk">${'ąćęłńóśźż'.split('').map(c => `<button type="button" data-act="plk" data-c="${c}">${c}</button>`).join('')}</div><div class="grid2"><button type="button" class="btn big" data-act="typeGiveUp">${esc(t('dontKnow'))}</button><button class="btn pri big" type="submit">${esc(t('check'))}</button></div>`}</form>`;
+    after = () => { const i = document.getElementById('ta'); if (i && !S.answered) i.focus(); };
+  } else if (it.type === 'scramble') {
+    const toks = tokensOf(w);
+    if (!S.scr) S.scr = { order: shuffle(toks.map((_, i) => i)), built: [] };
+    const built = S.scr.built.map((ti, k) => `<button class="tok" data-act="scrDel" data-k="${k}" ${S.answered ? 'disabled' : ''}>${esc(toks[ti])}</button>`).join('');
+    const pool = S.scr.order.map(ti => `<button class="tok" data-act="scrAdd" data-ti="${ti}" ${S.scr.built.includes(ti) || S.answered ? 'disabled' : ''}>${esc(toks[ti])}</button>`).join('');
+    const hint = exTrOf(w, L) || (t('hintWord') + ' ' + w.polish + ' – ' + trOf(w, L));
+    card = `<div class="fc pop" style="min-height:200px"><span class="lab">${esc(t('scrT'))}</span><p class="ex" style="font-size:17px">${esc(hint)}</p></div>`;
+    ctrl = `<div class="built ${S.answered ? (S.lastOk ? 'ok' : 'bad') : ''}">${built || '&nbsp;'}</div><div class="pool">${pool}</div>
+      ${S.answered ? feedback(it, w) : `<div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm ghost" data-act="scrClear">${esc(t('clear'))}</button></div>`}`;
+  } else if (it.type === 'speak') {
+    card = `<div class="fc pop"><span class="lab">${esc(t('speakQ'))}</span>${img}<div class="pl">${esc(trOf(w, L))}</div>${S.answered ? `<div class="pl" style="font-size:26px;color:var(--redink)">${esc(w.polish)}${g}</div>${sayBtn()}` : ''}</div>`;
+    ctrl = S.answered ? `<div class="fb ${S.lastOk ? 'ok' : 'bad'} pop">${esc(t('heard'))} <span class="c">„${esc(S.heard || '…')}”</span></div>` + feedback(it, w)
+      : `<div class="stack" style="text-align:center"><button class="mic ${S.listening ? 'on' : ''}" data-act="micStart" aria-label="mic" style="margin:0 auto">${IC.mic}</button><p class="mute" id="micMsg">${esc(S.listening ? t('listening') : t('tapMic'))}</p><button class="btn ghost sm" data-act="cantSpeak">${esc(t('cantSpeak'))}</button></div>`;
+  }
+  return `<main class="wrap">${head}${card}${ctrl}</main>`;
+};
+function feedback(it, w) {
+  const L = ME.lang;
+  const ok = S.lastOk;
+  const kid = ME.is_child ? (ok ? ' 🎉' : ' 💪') : '';
+  let msg = (ok ? esc(t('correct')) : esc(t('wrong'))) + kid;
+  if (it.type === 'conj') { if (ok && S.almost) msg = esc(t('almost')).replace(/:$/, '.'); }
+  else if (it.type === 'conjPick') { if (!ok) msg += `<br>${esc(t('answerIs'))} <span class="c">${esc(S.cp.lab.split(' ')[0])} ${esc(S.cp.right)}</span>`; }
+  else if (ok && S.almost) msg = `${esc(t('almost'))} <span class="c">${esc(w.polish)}</span>`;
+  else if (it.type === 'conj' || it.type === 'conjPick') {}
+  else if (!ok && it.type === 'scramble') msg += `<br><span class="c">${esc(w.example)}</span>`;
+  else if (!ok) msg += `<br>${esc(t('answerIs'))} <span class="c">${esc(w.polish)}</span> – ${esc(trOf(w, L))}`;
+  const extra = (w.example && it.type !== 'scramble' && it.type !== 'gap' ? `<div class="small" style="margin-top:6px;color:var(--ink);font-weight:600">${esc(w.example)}${exTrOf(w, L) ? ' – ' + esc(exTrOf(w, L)) : ''}</div>` : '');
+  return `<div class="fb ${ok ? 'ok' : 'bad'} pop">${msg}${extra}</div><button class="btn pri big" style="margin-top:12px" data-act="nextQ" id="nextBtn">${esc(t('next'))}</button>`;
+}
+async function gradeItem(correct) {
+  const it = S.queue[S.i]; const w = it.w;
+  S.total++; if (correct) S.ok++;
+  S.lastOk = correct;
+  S.xp += correct ? 10 : 2;
+  S.combo = correct ? S.combo + 1 : 0; S.bestCombo = Math.max(S.bestCombo, S.combo);
+  chime(correct);
+  if (!it.retry) {
+    const old = S.pm.get(w.id);
+    const p = old ? { ...old } : { word_id: w.id, student_id: ME.id, box: 0, correct: 0, wrong: 0 };
+    const box = correct ? Math.min((old ? old.box : 0) + 1, MAXBOX) : 0;
+    const due = correct ? addDays(new Date(), INTERVALS[box]) : new Date();
+    if (correct && INTERVALS[box] >= 1) due.setHours(4, 0, 0, 0);
+    const rec = { word_id: w.id, student_id: ME.id, box, due_at: due.toISOString(), correct: (p.correct || 0) + (correct ? 1 : 0), wrong: (p.wrong || 0) + (correct ? 0 : 1), last_seen: nowISO() };
+    S.pm.set(w.id, rec);
+    S.pend.push(api.saveProgress(rec).catch(e => toast('Nie zapisano postępu: ' + e.message)));
+    if (!correct && S.mode === 'learn') S.queue.push({ w, type: hasForms(w) ? 'conjPick' : (S.all.length >= 4 ? 'choosePl' : 'flash'), retry: true });
+  } else if (!correct) {
+    if (!S.queue.slice(S.i + 1).some(x => x.w.id === w.id)) S.queue.push({ w, type: 'flash', retry: true });
+  }
+  S.pend.push(api.logActivity(ME.id, 1, correct ? 1 : 0).catch(() => {}));
+}
+function nextQ() { S.cp = null; S.cj = null; S.i++; S.answered = false; S.opts = null; S.picked = null; S.typed = ''; S.almost = false; S.lastOk = false; S.scr = null; S.heard = ''; S.listening = false; render(); }
+async function learnDone() {
+  await Promise.allSettled(S.pend || []);
+  const st = await loadStats();
+  const pct = S.total ? Math.round(S.ok / S.total * 100) : 0;
+  after = () => { if (S.total) confetti(); };
+  return `<main class="wrap stack"><div class="fc pop">
+    <div class="pl" style="font-size:30px">${esc(t('done'))}</div>
+    <div class="big-num">${S.ok} / ${S.total}</div>
+    <div class="tr">${esc(t('score'))} (${pct}%)</div>
+    ${S.bestCombo >= 3 ? `<p class="ex">🔥 ${S.bestCombo} – ${esc(t('streakBest'))}</p>` : ''}
+    <p class="ex">${esc(t('goal'))}: <b>${Math.min(st.today, st.goal)}/${st.goal}</b>${st.today >= st.goal ? ' ✓' : ''}</p>
+    <p class="ex">${esc(pct >= 70 ? t('comeBack') : t('keep'))}</p></div>
+    <button class="btn pri big" data-act="endLearn">${esc(t('backHome'))}</button></main>`;
+}
+
+/* ----- pairs game ----- */
+let G = null;
+async function startPairs() {
+  const [words, prog] = await Promise.all([api.words(ME.id), api.progress(ME.id)]);
+  const pm = new Map(prog.map(p => [p.word_id, p]));
+  const seen = shuffle(words.filter(w => pm.has(w.id))); const rest = shuffle(words.filter(w => !pm.has(w.id)));
+  const uniq = []; const used = new Set();
+  for (const w of [...seen, ...rest]) { const k = norm(trOf(w, ME.lang)); if (!used.has(k) && !used.has('pl:' + norm(w.polish))) { used.add(k); used.add('pl:' + norm(w.polish)); uniq.push(w); } if (uniq.length === 6) break; }
+  if (uniq.length < 3) return toast(t('notEnough'));
+  G = { words: uniq, left: shuffle(uniq.map(w => w.id)), right: shuffle(uniq.map(w => w.id)), l: null, r: null, done: new Set(), bad: null, mistakes: 0, t0: Date.now(), end: 0 };
+  go('sPairs');
+}
+const fmtT = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + z2(s % 60); };
+VIEWS.sPairs = async () => {
+  if (!G) return VIEWS.sHome({});
+  const byId = new Map(G.words.map(w => [w.id, w]));
+  const bestKey = 'slowka-pairs-best-' + ME.id; let best = 0; try { best = +localStorage.getItem(bestKey) || 0; } catch (e) {}
+  if (G.end) {
+    const ms = G.end - G.t0;
+    return `<main class="wrap stack"><div class="fc pop"><div class="pl" style="font-size:30px">${esc(t('done'))}</div><div class="big-num">${fmtT(ms)}</div>
+      <p class="ex">${esc(t('mistakes'))}: <b>${G.mistakes}</b> · ${esc(t('best'))}: <b>${best ? fmtT(best) : '—'}</b></p></div>
+      <div class="grid2"><button class="btn big" data-act="endPairs">${esc(t('backHome'))}</button><button class="btn pri big" data-act="startPairs">${esc(t('again'))}</button></div></main>`;
+  }
+  after = () => { const tick = () => { const el = document.getElementById('ptime'); if (!el || !G || G.end) return; el.textContent = fmtT(Date.now() - G.t0); setTimeout(tick, 500); }; tick(); };
+  const cell = (side, id) => { const w = byId.get(id); const done = G.done.has(id); const sel = G[side] === id; const bad = G.bad && G.bad[side] === id;
+    return `<button class="pc ${done ? 'done' : ''} ${sel ? 'sel' : ''} ${bad ? 'bad' : ''}" data-act="pairTap" data-side="${side}" data-id="${esc(id)}" ${done ? 'disabled' : ''}>${esc(side === 'l' ? w.polish : trOf(w, ME.lang))}</button>`; };
+  return `<main class="wrap"><div class="ptop"><button class="ico" data-act="endPairs" aria-label="${esc(t('quit'))}">${IC.back}</button><span>${esc(t('pairsT'))}</span><span><span id="ptime">0:00</span> · ✗ ${G.mistakes}</span></div>
+    <div class="pairs"><div class="col">${G.left.map(id => cell('l', id)).join('')}</div><div class="col">${G.right.map(id => cell('r', id)).join('')}</div></div></main>`;
+};
+function pairTap(side, id) {
+  if (!G || G.end || G.done.has(id)) return;
+  G.bad = null;
+  G[side] = G[side] === id ? null : id;
+  if (G.l && G.r) {
+    const w = G.words.find(x => x.id === G.l);
+    if (G.l === G.r) { G.done.add(G.l); chime(true); speak(w.polish); api.logActivity(ME.id, 1, 1).catch(() => {}); }
+    else { G.mistakes++; G.bad = { l: G.l, r: G.r }; chime(false); api.logActivity(ME.id, 1, 0).catch(() => {}); }
+    G.l = G.r = null;
+    if (G.done.size === G.words.length) {
+      G.end = Date.now(); const ms = G.end - G.t0; const bestKey = 'slowka-pairs-best-' + ME.id;
+      try { const b = +localStorage.getItem(bestKey) || 0; if (!b || ms < b) localStorage.setItem(bestKey, String(ms)); } catch (e) {}
+      setTimeout(confetti, 150);
+    }
+  }
+  render();
+  if (G && G.bad) setTimeout(() => { if (G && G.bad) { G.bad = null; render(); } }, 600);
+}
+
+/* ========== actions ========== */
+const A = {
+  reload: () => render(),
+  homeBtn: () => go(ME && ME.role === 'teacher' ? 'tHome' : 'sHome'),
+  closeModal, modalBg: (el, e) => { if (e.target === el) closeModal(); },
+  confirmYes: async () => { const fn = pending; pending = null; closeModal(); if (fn) { try { await fn(); } catch (e) { toast(e.message); } } },
+  logout: async () => { await api.signOut(); ME = null; S = null; go('login'); },
+  demoAs: async el => { ME = await api.demoAs(el.dataset.id); go(ME.role === 'teacher' ? 'tHome' : 'sHome'); },
+  resetDemo: () => confirmBox('Przywrócić dane demo?', 'Wszystko, co dodałeś w trybie demo, zostanie usunięte.', 'Przywróć', async () => { await api.resetDemo(); ME = null; go('login'); }),
+  say: el => speak(el.dataset.text),
+  nav: el => go(el.dataset.v),
+  openStudent: el => go('tStudent', { id: el.dataset.id, tab: 'words' }),
+  tab: el => go('tStudent', { id: P.id, tab: el.dataset.tab }),
+  newStudent: () => {
+    openModal(`<h2>Nowy uczeń</h2><form class="stack" data-form="newStudent">${studentForm({ lang: 'en' })}
+      <div class="grid2"><div><label class="f" for="nlg">Login</label><input class="in-f" id="nlg" name="login" required autocapitalize="none" pattern="[a-z0-9.]+" title="małe litery, cyfry i kropki"></div>
+      <div><label class="f" for="npw">Hasło</label><input class="in-f" id="npw" name="password" required minlength="6" value="${genPw()}"></div></div>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="closeModal">Anuluj</button><button class="btn pri" type="submit">Utwórz konto</button></div></form>`);
+  },
+  editWord: async el => {
+    const s = (await api.students()).find(x => x.id === P.id);
+    const w = (await api.words(P.id)).find(x => x.id === el.dataset.id);
+    if (!w) return;
+    openModal(`<h2>Edytuj słówko</h2><form class="stack" data-form="editWord" data-id="${esc(w.id)}">
+      <div><label class="f" for="ep">Po polsku</label><input class="in-f" id="ep" name="polish" required value="${esc(w.polish)}"></div>
+      <div class="grid2">${Object.entries(LANGS).map(([k, v]) => `<div><label class="f" for="et${k}">Tłumaczenie – ${v}${k === s.lang ? ' (ucznia)' : ''}</label><input class="in-f" id="et${k}" name="tr_${k}" value="${esc((w.tr || {})[k] || '')}"></div>`).join('')}</div>
+      ${wordExtraFields(w, s.lang)}
+      ${w.source === 'student' && !w.verified ? '<label class="row"><input type="checkbox" name="verify" checked style="width:22px;height:22px"> Zatwierdź słówko ucznia</label>' : ''}
+      <div class="row"><button type="button" class="btn danger" data-act="delWord" data-id="${esc(w.id)}">Usuń</button><span class="grow"></span><button type="button" class="btn" data-act="closeModal">Anuluj</button><button class="btn pri" type="submit">Zapisz</button></div></form>`);
+  },
+  delWord: el => confirmBox('Usunąć słówko?', 'Usuniesz też postępy ucznia dla tego słówka.', 'Usuń', async () => { await api.deleteWord(el.dataset.id); toast('Usunięto'); render(); }),
+  verify: async el => { await api.updateWord(el.dataset.id, { verified: true }); toast('Zatwierdzono'); render(); },
+  delLesson: el => confirmBox('Usunąć lekcję?', `Usunie to lekcję i ${el.dataset.n} słówek z niej.`, 'Usuń lekcję', async () => { await api.deleteLesson(el.dataset.id); toast('Usunięto lekcję'); render(); }),
+  renameLesson: el => openModal(`<h2>Nazwa lekcji</h2><form class="stack" data-form="renameLesson" data-id="${esc(el.dataset.id)}"><input class="in-f" name="title" value="${esc(el.dataset.title)}" required autofocus><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="closeModal">Anuluj</button><button class="btn pri" type="submit">Zapisz</button></div></form>`),
+  copyLesson: async el => {
+    const studs = (await api.students()).filter(s => s.id !== P.id);
+    openModal(`<h2>Kopiuj lekcję do ucznia</h2><form class="stack" data-form="copyLesson" data-id="${esc(el.dataset.id)}"><select class="in-f" name="to">${studs.map(s => `<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.lang.toUpperCase())})</option>`).join('')}</select><p class="small mute">Skopiują się słówka z tłumaczeniami, przykładami i obrazkami. Postępy zaczną się od zera.</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="closeModal">Anuluj</button><button class="btn pri" type="submit">Kopiuj</button></div></form>`);
+  },
+  delStudent: () => confirmBox('Usunąć ucznia?', 'Tej operacji nie da się cofnąć. Znikną wszystkie jego słówka i postępy.', 'Usuń ucznia', async () => { await api.deleteStudent(P.id); toast('Usunięto ucznia'); go('tHome'); }),
+  shareCreds: async () => {
+    const s = (await api.students()).find(x => x.id === P.id);
+    const txt = credsText(s, '');
+    openModal(`<h2>Wiadomość dla ucznia</h2><div class="creds">${esc(txt)}</div><p class="small mute">Hasła nie przechowujemy w czytelnej formie – wpisz je ręcznie albo ustaw nowe.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-act="closeModal">Zamknij</button><button class="btn pri" data-act="copyText" data-text="${esc(txt)}">${IC.copy} Kopiuj</button></div>`);
+  },
+  copyText: async el => { try { await navigator.clipboard.writeText(el.dataset.text); toast('Skopiowano'); } catch (e) { toast('Zaznacz tekst i skopiuj ręcznie'); } },
+  delMine: el => confirmBox(t('del') + '?', '', t('del'), async () => { await api.deleteWord(el.dataset.id); render(); }),
+  startLearn: () => startLearn(),
+  startSpeak: () => startSpeak(),
+  startPairs: () => startPairs(),
+  endPairs: () => { G = null; go('sHome'); },
+  pairTap: el => pairTap(el.dataset.side, el.dataset.id),
+  badgeInfo: el => { const b = BADGES.find(x => x.id === el.dataset.id); if (b) toast(b.i + ' ' + LT(b.t) + ' – ' + LT(b.d)); },
+  quitLearn: () => { try { REC && REC.abort(); } catch (e) {} S = null; go('sHome'); },
+  endLearn: () => { S = null; go('sHome'); },
+  reveal: () => {
+    if (!S || S.answered) return;
+    S.answered = true;
+    const f = document.querySelector('.flip'); if (f) f.classList.add('on');
+    const a = document.getElementById('ctlA'), b = document.getElementById('ctlB');
+    if (a && b) { a.hidden = true; b.hidden = false; } else render();
+  },
+  grade: async el => { await gradeItem(el.dataset.ok === '1'); nextQ(); },
+  pick: async el => {
+    if (S.answered) return;
+    const it = S.queue[S.i]; const i = +el.dataset.i;
+    const right = (it.type === 'choosePl' || it.type === 'gap') ? it.w.polish : trOf(it.w, ME.lang);
+    S.picked = i; S.answered = true;
+    if (it.type !== 'listen') speak(it.w.polish);
+    await gradeItem(S.opts[i] === right);
+    render();
+  },
+  scrAdd: async el => {
+    if (S.answered) return;
+    const ti = +el.dataset.ti; if (S.scr.built.includes(ti)) return;
+    S.scr.built.push(ti);
+    const toks = tokensOf(S.queue[S.i].w);
+    if (S.scr.built.length === toks.length) {
+      const said = S.scr.built.map(i => toks[i]).join(' ');
+      S.answered = true; speak(S.queue[S.i].w.example);
+      await gradeItem(norm(said) === norm(toks.join(' ')));
+    }
+    render();
+  },
+  scrDel: el => { if (S.answered) return; S.scr.built.splice(+el.dataset.k, 1); render(); },
+  scrClear: () => { if (S.answered) return; S.scr.built = []; render(); },
+  micStart: () => {
+    if (!S || S.answered || S.listening) return;
+    const w = S.queue[S.i].w;
+    let r; try { r = new SR(); } catch (e) { noMic = true; S.queue[S.i].type = 'type'; return render(); }
+    REC = r; r.lang = 'pl-PL'; r.interimResults = false; r.maxAlternatives = 5;
+    let got = false;
+    r.onresult = async e => {
+      got = true; const alts = [...e.results[0]].map(a => a.transcript);
+      S.listening = false; S.heard = alts[0] || ''; S.answered = true;
+      const ok = saidRight(alts, w.polish);
+      await gradeItem(ok); render(); speak(w.polish);
+    };
+    r.onerror = e => {
+      S.listening = false;
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { toast(t('micBlocked')); noMic = true; if (S.mode === 'speak') { S = null; return go('sHome'); } S.queue[S.i].type = 'type'; }
+      else if (e.error === 'no-speech' || e.error === 'aborted') toast(t('noHear'));
+      render();
+    };
+    r.onend = () => { if (!got && S && S.listening) { S.listening = false; toast(t('noHear')); render(); } };
+    try { r.start(); S.listening = true; const b = document.querySelector('.mic'); if (b) b.classList.add('on'); const m = document.getElementById('micMsg'); if (m) m.textContent = t('listening'); } catch (e) { toast(String(e.message || e)); }
+  },
+  cantSpeak: () => {
+    try { REC && REC.abort(); } catch (e) {}
+    noMic = true;
+    if (S.mode === 'speak') { S = null; return go('sHome'); }
+    S.listening = false; S.queue.forEach((q, k) => { if (k >= S.i && q.type === 'speak') q.type = 'type'; }); render();
+  },
+  sSettings: () => {
+    const p = getPrefs();
+    openModal(`<h2>${esc(t('settings'))}</h2><form class="stack" data-form="sPrefs">
+      <div><label class="f" for="pl">${esc(t('langL'))}</label><select class="in-f" id="pl" name="lang">${Object.entries(NATIVE).map(([k, v]) => `<option value="${k}" ${ME.lang === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <div><label class="f" for="pg">${esc(t('goalL'))}</label><select class="in-f" id="pg" name="goal">${[10, 20, 40, 60, 100].map(n => `<option ${n === p.goal ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      <label class="row" style="gap:10px"><input type="checkbox" name="sfx" ${p.sfx ? 'checked' : ''} style="width:22px;height:22px"> ${esc(t('sounds'))}</label>
+      ${canListen() ? `<label class="row" style="gap:10px"><input type="checkbox" name="mic" ${p.mic ? 'checked' : ''} style="width:22px;height:22px"> ${esc(t('micEx'))}</label>` : ''}
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="closeModal">✕</button><button class="btn pri" type="submit">${esc(t('save'))}</button></div></form>`);
+  },
+  pickConj: async el => {
+    if (S.answered) return;
+    const i = +el.dataset.i; S.picked = i; S.answered = true;
+    speak(S.cp.lab.split(' ')[0] + ' ' + S.cp.right);
+    await gradeItem(S.cp.opts[i] === S.cp.right); render();
+  },
+  conjGiveUp: async () => {
+    const w = S.queue[S.i].w; S.cj = {}; PERS.forEach(([k]) => { if (w.forms[k]) S.cj[k] = { v: '', ok: false }; });
+    S.answered = true; await gradeItem(false); render();
+  },
+  plk: el => { const i = document.getElementById('ta') || (lastInput && lastInput.isConnected && !lastInput.readOnly ? lastInput : null); if (!i) return; const a = i.selectionStart ?? i.value.length, b = i.selectionEnd ?? i.value.length; i.value = i.value.slice(0, a) + el.dataset.c + i.value.slice(b); i.focus(); i.setSelectionRange(a + 1, a + 1); },
+  typeGiveUp: async () => { S.typed = ''; S.answered = true; S.almost = false; speak(S.queue[S.i].w.polish); await gradeItem(false); render(); },
+  nextQ: () => nextQ()
+};
+
+const INPUTS = {
+  filterStudents: el => filterStudents(el.value),
+  filterWords: el => {
+    const q = el.value.toLowerCase().trim();
+    document.querySelectorAll('[data-s]').forEach(r => { r.style.display = r.dataset.s.includes(q) ? '' : 'none'; });
+    document.querySelectorAll('details.fold').forEach(d => {
+      const hit = [...d.querySelectorAll('[data-s]')].some(r => r.style.display !== 'none');
+      d.style.display = !q || hit ? '' : 'none';
+      if (q) d.open = hit; else d.open = OPEN.has(d.dataset.lid);
+    });
+  },
+  autoLogin: el => { const f = el.form.querySelector('[name=login]'); if (f && !f.dataset.touched) { const parts = el.value.trim().split(/\s+/); f.value = slug(parts[0] + (parts[1] ? '.' + parts[1][0] : '')); } },
+  previewList: el => { const n = parseList(el.value).length; document.getElementById('lpv').textContent = `Rozpoznano ${n} ${n === 1 ? 'słówko' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)) ? 'słówka' : 'słówek'}.`; }
+};
+
+function parseList(txt) {
+  return String(txt).split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    let parts = l.includes('\t') ? l.split('\t') : l.includes(';') ? l.split(';') : l.split(/\s+[-–—=]\s+|\s*[–—=]\s*/);
+    parts = parts.map(s => s.trim());
+    let polish = parts[0] || '', gender = '';
+    const m = polish.match(/\s*\((m|ż|z|n|f|l\.?\s?mn\.?|pl)\)\s*$/i);
+    if (m) { const g = m[1].toLowerCase(); gender = g === 'm' ? 'm' : (g === 'ż' || g === 'z' || g === 'f') ? 'f' : g === 'n' ? 'n' : 'pl'; polish = polish.slice(0, m.index).trim(); }
+    let tr = parts[1] || '', forms = {};
+    const fm = tr.match(/^(.*?):\s*(.+)$/);
+    if (fm) { const it = fm[2].split(',').map(x => x.trim()).filter(Boolean); if (it.length === 6) { tr = fm[1].trim(); PERS.forEach(([k], i) => { forms[k] = it[i]; }); } }
+    return { polish, gender, tr, example: parts[2] || '', note: parts[3] || '', forms };
+  }).filter(x => x.polish);
+}
+
+function readImage(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => { const img = new Image(); img.onload = () => { const k = Math.min(1, 360 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', 0.75)); }; img.onerror = () => rej(new Error('Nie udało się wczytać obrazka')); img.src = fr.result; };
+    fr.onerror = () => rej(new Error('Nie udało się wczytać pliku')); fr.readAsDataURL(file);
+  });
+}
+
+async function lessonFrom(fd, sid) {
+  const v = fd.get('lesson');
+  if (v && v !== '__new') return v;
+  const title = String(fd.get('ltitle') || '').trim() || ('Lekcja ' + dayStr());
+  const l = await api.createLesson(sid, title); return l.id;
+}
+
+const FORMS = {
+  login: async fd => { ME = await api.signIn(fd.get('ident'), fd.get('pw')); go(ME.role === 'teacher' ? 'tHome' : 'sHome'); },
+  setup: async fd => { ME = await api.signUpTeacher(fd.get('name'), fd.get('email'), fd.get('pw')); go('tHome'); },
+  newStudent: async (fd) => {
+    const s = { name: String(fd.get('name')).trim(), login: slug(fd.get('login')), password: String(fd.get('password')), lang: fd.get('lang'), is_child: !!fd.get('is_child') };
+    if (!s.login) throw new Error('Podaj login.');
+    if (s.password.length < 6) throw new Error('Hasło musi mieć min. 6 znaków.');
+    const p = await api.createStudent(s);
+    const txt = credsText(p, s.password);
+    openModal(`<h2>Konto gotowe</h2><p class="mute">Wyślij uczniowi tę wiadomość (jest w jego języku):</p><div class="creds">${esc(txt)}</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="closeModal">Zamknij</button><button class="btn pri" data-act="copyText" data-text="${esc(txt)}">${IC.copy} Kopiuj</button></div>`);
+    await render();
+  },
+  saveStudent: async fd => { await api.updateStudent(P.id, { name: String(fd.get('name')).trim(), lang: fd.get('lang'), is_child: !!fd.get('is_child') }); toast('Zapisano'); render(); },
+  setPw: async fd => { const pw = String(fd.get('pw')); await api.setPassword(P.id, pw); const s = (await api.students()).find(x => x.id === P.id); const txt = credsText(s, pw); openModal(`<h2>Nowe hasło ustawione</h2><div class="creds">${esc(txt)}</div><div class="row" style="justify-content:flex-end"><button class="btn" data-act="closeModal">Zamknij</button><button class="btn pri" data-act="copyText" data-text="${esc(txt)}">${IC.copy} Kopiuj</button></div>`); },
+  addOne: async (fd, form) => {
+    const s = (await api.students()).find(x => x.id === P.id);
+    const lesson_id = await lessonFrom(fd, s.id);
+    const file = fd.get('image');
+    const image_url = file && file.size ? await readImage(file) : '';
+    const ex_tr = String(fd.get('example_tr') || '').trim();
+    await api.addWords([{ student_id: s.id, lesson_id, polish: String(fd.get('polish')).trim(), tr: { [s.lang]: String(fd.get('tr')).trim() }, gender: fd.get('gender') || '', example: String(fd.get('example') || '').trim(), example_tr: ex_tr ? { [s.lang]: ex_tr } : {}, note: String(fd.get('note') || '').trim(), image_url, forms: readForms(fd) }]);
+    toast('Dodano: ' + fd.get('polish'));
+    await render();
+    const sel = document.getElementById('ls'); if (sel) { sel.value = lesson_id; document.getElementById('newLessonBox').hidden = true; }
+    const pi = document.getElementById('wp'); if (pi) pi.focus();
+  },
+  addMany: async fd => {
+    const s = (await api.students()).find(x => x.id === P.id);
+    const rows = parseList(fd.get('list'));
+    if (!rows.length) throw new Error('Nie rozpoznano żadnych słówek.');
+    const lesson_id = await lessonFrom(fd, s.id);
+    await api.addWords(rows.map(r => ({ student_id: s.id, lesson_id, polish: r.polish, gender: r.gender, tr: r.tr ? { [s.lang]: r.tr } : {}, example: r.example, note: r.note, forms: r.forms || {} })));
+    toast(`Dodano ${rows.length} słówek`);
+    OPEN.add(lesson_id);
+    go('tStudent', { id: s.id, tab: 'words' });
+  },
+  editWord: async (fd, form) => {
+    const s = (await api.students()).find(x => x.id === P.id);
+    const w = (await api.words(P.id)).find(x => x.id === form.dataset.id);
+    const tr = {}; Object.keys(LANGS).forEach(k => { const v = String(fd.get('tr_' + k) || '').trim(); if (v) tr[k] = v; });
+    const ex_tr = { ...(w.example_tr || {}) }; const et = String(fd.get('example_tr') || '').trim(); if (et) ex_tr[s.lang] = et; else delete ex_tr[s.lang];
+    const patch = { polish: String(fd.get('polish')).trim(), tr, gender: fd.get('gender') || '', note: String(fd.get('note') || '').trim(), example: String(fd.get('example') || '').trim(), example_tr: ex_tr, forms: readForms(fd) };
+    const file = fd.get('image'); if (file && file.size) patch.image_url = await readImage(file); else if (fd.get('rmimg')) patch.image_url = '';
+    if (fd.get('verify')) patch.verified = true;
+    await api.updateWord(w.id, patch); closeModal(); toast('Zapisano'); render();
+  },
+  renameLesson: async (fd, form) => { await api.updateLesson(form.dataset.id, { title: String(fd.get('title')).trim() }); closeModal(); render(); },
+  copyLesson: async (fd, form) => {
+    const to = fd.get('to'); const studs = await api.students(); const target = studs.find(s => s.id === to);
+    const lessons = await api.lessons(P.id); const l = lessons.find(x => x.id === form.dataset.id);
+    const ws = (await api.words(P.id)).filter(w => w.lesson_id === l.id);
+    const nl = await api.createLesson(to, l.title);
+    await api.addWords(ws.map(w => ({ student_id: to, lesson_id: nl.id, polish: w.polish, tr: w.tr || {}, gender: w.gender || '', example: w.example || '', example_tr: w.example_tr || {}, note: w.note || '', image_url: w.image_url || '', forms: w.forms || {} })));
+    const missing = ws.filter(w => !(w.tr || {})[target.lang]).length;
+    closeModal();
+    toast(missing ? `Skopiowano. ${missing} słówek nie ma tłumaczenia na ${LANGS[target.lang]} – uzupełnij je u ${target.name}.` : `Skopiowano do: ${target.name}`);
+  },
+  addMine: async (fd, form) => {
+    await api.addWords([{ student_id: ME.id, lesson_id: null, polish: String(fd.get('polish')).trim(), tr: { [ME.lang]: String(fd.get('tr')).trim() }, note: String(fd.get('note') || '').trim(), source: 'student', verified: false }]);
+    toast(t('added')); render();
+  },
+  sPrefs: async fd => {
+    setPrefs({ goal: +fd.get('goal') || 20, sfx: !!fd.get('sfx'), mic: canListen() ? !!fd.get('mic') : true }); noMic = false;
+    const lang = fd.get('lang');
+    if (lang && lang !== ME.lang && NATIVE[lang]) { await api.setMyLang(lang); ME.lang = lang; }
+    closeModal(); render();
+  },
+  conjAns: async fd => {
+    if (S.answered) return nextQ();
+    const w = S.queue[S.i].w; const res = {}; let all = true, loose = false, any = false;
+    PERS.forEach(([k]) => {
+      if (!w.forms[k]) return;
+      const v = String(fd.get('f_' + k) || ''); const a = norm(v); if (a) any = true;
+      const vs = w.forms[k].split('/').map(norm).filter(Boolean);
+      const ex = vs.includes(a), lo = !ex && !!a && vs.some(x => stripPl(x) === stripPl(a));
+      res[k] = { v, ok: ex || lo, loose: lo }; if (!(ex || lo)) all = false; if (lo) loose = true;
+    });
+    if (!any) return;
+    S.cj = res; S.answered = true; S.almost = all && loose;
+    speak(w.polish);
+    await gradeItem(all); render();
+  },
+  typeAns: async (fd) => {
+    if (S.answered) return nextQ();
+    const it = S.queue[S.i]; const typed = String(fd.get('a') || '');
+    const variants = it.w.polish.split('/').map(norm).filter(Boolean);
+    const a = norm(typed);
+    if (!a) return;
+    const exact = variants.includes(a);
+    const loose = !exact && variants.some(v => stripPl(v) === stripPl(a));
+    S.typed = typed; S.answered = true; S.almost = loose;
+    speak(it.w.polish);
+    await gradeItem(exact || loose);
+    render();
+  }
+};
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const fn = A[el.dataset.act]; if (!fn) return;
+  if (el.dataset.act === 'modalBg' && e.target !== el) return;
+  e.preventDefault();
+  Promise.resolve(fn(el, e)).catch(err => { console.error(err); toast(err.message || String(err)); });
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-form]'); if (!f) return;
+  e.preventDefault();
+  const btn = f.querySelector('[type=submit]'); if (btn) btn.disabled = true;
+  try { await FORMS[f.dataset.form](new FormData(f), f); }
+  catch (err) { console.error(err); toast(err.message || String(err)); }
+  finally { if (btn && btn.isConnected) btn.disabled = false; }
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.name === 'login') el.dataset.touched = '1';
+  if (el.dataset.input && INPUTS[el.dataset.input]) INPUTS[el.dataset.input](el);
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.change === 'lessonPick') { const box = document.getElementById(el.id === 'ls' ? 'newLessonBox' : 'newLessonBox2'); if (box) box.hidden = el.value !== '__new'; }
+});
+document.addEventListener('toggle', e => {
+  const d = e.target; if (!d.dataset || !d.dataset.lid) return;
+  const srch = document.querySelector('[data-input=filterWords]');
+  if (srch && srch.value.trim()) return;
+  d.open ? OPEN.add(d.dataset.lid) : OPEN.delete(d.dataset.lid);
+}, true);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $modal.innerHTML) closeModal();
+  if (view === 'sLearn' && S && S.answered && e.key === 'Enter' && !$modal.innerHTML) { const n = document.getElementById('nextBtn'); if (n && document.activeElement && document.activeElement.id !== 'ta') { e.preventDefault(); nextQ(); } }
+});
+
+/* ========== boot ========== */
+if (/[?&]qa=1/.test(location.search)) window.__qa = { S: () => S, render: () => render() };
+(async () => {
+  try {
+    api = (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY) ? await supabaseApi() : demoApi();
+    ME = await api.current();
+    go(ME ? (ME.role === 'teacher' ? 'tHome' : 'sHome') : 'login');
+    if (!api.demo && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  } catch (e) {
+    console.error(e);
+    $app.innerHTML = `<div class="wrap"><div class="card stack"><h2>Nie udało się uruchomić aplikacji</h2><p class="mute">${esc(e.message || e)}</p></div></div>`;
+  }
+})();
+}
+</script>
+</body>
+</html>
