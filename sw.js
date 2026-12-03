@@ -1,6 +1,6 @@
 // Prosty service worker: aplikacja otwiera się szybko i działa przy słabym internecie.
 // Strategia: najpierw sieć, a gdy jej brak – wersja z pamięci podręcznej.
-const CACHE = 'slowka-v7';
+const CACHE = 'slowka-v8';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './supabase.js'];
 
 self.addEventListener('install', e => {

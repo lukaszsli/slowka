@@ -167,6 +167,37 @@ details summary{cursor:pointer;font-weight:700;color:var(--redink);min-height:36
 .conjv th{padding:2px 14px 2px 0;font-weight:600;color:var(--mute);text-align:right;white-space:nowrap}
 .conjv td{padding:2px 0;font-weight:800;text-align:left}
 .blank{text-decoration:none;border-bottom:3px solid var(--goldc);padding:0 6px;color:var(--redink)}
+/* fit learning screens in the window */
+.wrap.learn{padding-bottom:28px}
+.fc{min-height:clamp(170px,30vh,280px)}
+@media (max-height:920px){
+  .wrap.learn{padding-top:10px}
+  .wrap.learn>.row:first-child{margin-bottom:10px!important}
+  .fc{padding:16px;gap:8px;margin-bottom:14px}
+  .fc .pl{font-size:clamp(26px,5.5vh,40px)}
+  .fc .tr{font-size:19px}
+  .fc img{max-height:100px}
+  .opts{gap:8px}
+  .opt{min-height:48px;font-size:17px;padding:8px 12px;border-radius:12px}
+  .fb{margin-top:10px;padding:10px 14px}
+  .fb .c{font-size:18px}
+  .wrap.learn .btn.big{min-height:50px;font-size:18px}
+  #nextBtn{margin-top:10px!important}
+  .say{width:46px;height:46px}.say svg{width:22px;height:22px}
+  .say.huge{width:78px;height:78px}.say.huge svg{width:36px;height:36px}
+  .conj{border-spacing:0 5px}.conj td .in-f{min-height:40px;padding:6px 10px}.conj th{padding-top:9px}
+  .plk{margin-top:6px}.plk button{min-height:38px;min-width:38px;font-size:16px}
+  .ans{min-height:50px;font-size:20px}
+  .mic{width:90px;height:90px}.mic svg{width:40px;height:40px}
+  .built{min-height:52px;padding:8px;margin-bottom:10px}.tok{min-height:40px;padding:6px 12px;font-size:17px}
+  .pc{min-height:52px}
+  .gapS{font-size:19px}
+}
+@media (max-height:720px){
+  .fc{min-height:130px;padding:12px}
+  .fc .hint,.fc .ex i{display:none}
+  .opt{min-height:44px}
+}
 /* collapsible lessons */
 details.fold>summary{list-style:none;cursor:pointer;color:var(--ink);min-height:52px}
 details.fold>summary::-webkit-details-marker{display:none}
@@ -1063,7 +1094,7 @@ VIEWS.sLearn = async () => {
     ctrl = S.answered ? `<div class="fb ${S.lastOk ? 'ok' : 'bad'} pop">${esc(t('heard'))} <span class="c">„${esc(S.heard || '…')}”</span></div>` + feedback(it, w)
       : `<div class="stack" style="text-align:center"><button class="mic ${S.listening ? 'on' : ''}" data-act="micStart" aria-label="mic" style="margin:0 auto">${IC.mic}</button><p class="mute" id="micMsg">${esc(S.listening ? t('listening') : t('tapMic'))}</p><button class="btn ghost sm" data-act="cantSpeak">${esc(t('cantSpeak'))}</button></div>`;
   }
-  return `<main class="wrap">${head}${card}${ctrl}</main>`;
+  return `<main class="wrap learn">${head}${card}${ctrl}</main>`;
 };
 function feedback(it, w) {
   const L = ME.lang;
@@ -1143,7 +1174,7 @@ VIEWS.sPairs = async () => {
   after = () => { const tick = () => { const el = document.getElementById('ptime'); if (!el || !G || G.end) return; el.textContent = fmtT(Date.now() - G.t0); setTimeout(tick, 500); }; tick(); };
   const cell = (side, id) => { const w = byId.get(id); const done = G.done.has(id); const sel = G[side] === id; const bad = G.bad && G.bad[side] === id;
     return `<button class="pc ${done ? 'done' : ''} ${sel ? 'sel' : ''} ${bad ? 'bad' : ''}" data-act="pairTap" data-side="${side}" data-id="${esc(id)}" ${done ? 'disabled' : ''}>${esc(side === 'l' ? w.polish : trOf(w, ME.lang))}</button>`; };
-  return `<main class="wrap"><div class="ptop"><button class="ico" data-act="endPairs" aria-label="${esc(t('quit'))}">${IC.back}</button><span>${esc(t('pairsT'))}</span><span><span id="ptime">0:00</span> · ✗ ${G.mistakes}</span></div>
+  return `<main class="wrap learn"><div class="ptop"><button class="ico" data-act="endPairs" aria-label="${esc(t('quit'))}">${IC.back}</button><span>${esc(t('pairsT'))}</span><span><span id="ptime">0:00</span> · ✗ ${G.mistakes}</span></div>
     <div class="pairs"><div class="col">${G.left.map(id => cell('l', id)).join('')}</div><div class="col">${G.right.map(id => cell('r', id)).join('')}</div></div></main>`;
 };
 function pairTap(side, id) {
