@@ -199,6 +199,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--redink);min-height:36
   .opt{min-height:44px}
 }
 /* collapsible lessons */
+.lh .lp{flex:none;min-height:34px;padding:4px 12px;font-size:13px}
 details.fold>summary{list-style:none;cursor:pointer;color:var(--ink);min-height:52px}
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary .chev{width:18px;height:18px;flex:none;color:var(--mute);transition:transform .2s}
@@ -805,6 +806,7 @@ I18N.uk = { hi:'Привіт', learn:'Почати вчити', toReview:'вчи
 Object.entries({ en: ['Choose the correct form', 'Conjugate the verb'], es: ['Elige la forma correcta', 'Conjuga el verbo'], ru: ['Выбери правильную форму', 'Заполни спряжение'], uk: ['Обери правильну форму', 'Заповни дієвідміну'] }).forEach(([k, [a, b]]) => { I18N[k].conjPick = a; I18N[k].conjFill = b; });
 const NATIVE = { en: 'English', es: 'Español', ru: 'Русский', uk: 'Українська' };
 Object.entries({ en: 'Language', es: 'Idioma', ru: 'Язык', uk: 'Мова' }).forEach(([k, v]) => { I18N[k].langL = v; });
+Object.entries({ en: 'Practise', es: 'Practicar', ru: 'Тренировать', uk: 'Тренувати' }).forEach(([k, v]) => { I18N[k].practiceL = v; });
 const snav = cur => `<nav class="nav"><div class="in">${[['sHome', IC.home, t('home')], ['sWords', IC.book, t('words')], ['sMine', IC.plus, t('mine')]].map(([v, i, l]) => `<button class="${cur === v ? 'on' : ''}" data-act="nav" data-v="${v}">${i}${esc(l)}</button>`).join('')}</div></nav>`;
 const stop = () => `<header class="top"><div class="in"><button class="logo" data-act="nav" data-v="sHome"><i>Ł</i>Słówka</button><span class="who">${esc(ME.name)}</span><button class="ico" data-act="sSettings" title="${esc(t('settings'))}" aria-label="${esc(t('settings'))}">${IC.gear}</button><button class="ico" data-act="logout" title="${esc(t('logout'))}" aria-label="${esc(t('logout'))}">${IC.out}</button></div></header>`;
 
@@ -933,17 +935,17 @@ VIEWS.sHome = async () => {
       <button class="game" data-act="startPairs" ${words.length < 3 ? 'disabled' : ''}><span class="gi">${IC.pairs}</span><b>${esc(t('pairsT'))}</b><span>${esc(words.length < 3 ? t('notEnough') : t('pairsD'))}</span></button>
       ${canListen() ? `<button class="game" data-act="startSpeak" ${seen < 1 ? 'disabled' : ''}><span class="gi">${IC.mic}</span><b>${esc(t('speakT'))}</b><span>${esc(seen < 1 ? t('notEnough') : t('speakD'))}</span></button>` : ''}
     </div>` : ''}
-    ${last ? `<details class="list fold" data-lid="home-${esc(last.id)}" ${OPEN.has('home-' + last.id) ? 'open' : ''}><summary class="lh">${IC.chev}<span class="grow">${esc(t('lastLesson'))}: ${esc(last.title)} <span class="mute small">· ${lw.length}</span></span></summary>${lw.slice(0, 6).map(w => wordRow(w, ME.lang, pm, false)).join('')}${lw.length > 6 ? `<button class="btn ghost" style="width:100%" data-act="nav" data-v="sWords">+${lw.length - 6} …</button>` : ''}</details>` : ''}
+    ${last ? `<details class="list fold" data-lid="home-${esc(last.id)}" ${OPEN.has('home-' + last.id) ? 'open' : ''}><summary class="lh">${IC.chev}<span class="grow">${esc(t('lastLesson'))}: ${esc(last.title)} <span class="mute small">· ${lw.length}</span></span><button class="btn sm pri lp" data-act="practiceLesson" data-id="${esc(last.id)}">${esc(t('practiceL'))}</button></summary>${lw.slice(0, 6).map(w => wordRow(w, ME.lang, pm, false)).join('')}${lw.length > 6 ? `<button class="btn ghost" style="width:100%" data-act="nav" data-v="sWords">+${lw.length - 6} …</button>` : ''}</details>` : ''}
   </main>${snav('sHome')}`;
 };
 
 VIEWS.sWords = async () => {
   const [words, lessons] = await Promise.all([api.words(ME.id), api.lessons(ME.id)]);
   let h = '';
-  const fold = (id, title, ws) => `<details class="list fold" data-lid="${esc(id)}" ${OPEN.has(id) ? 'open' : ''}><summary class="lh">${IC.chev}<span class="grow">${esc(title)} <span class="mute small">· ${ws.length}</span></span></summary>${ws.map(w => sWordRow(w)).join('')}</details>`;
+  const fold = (id, title, ws, pid = id) => `<details class="list fold" data-lid="${esc(id)}" ${OPEN.has(id) ? 'open' : ''}><summary class="lh">${IC.chev}<span class="grow">${esc(title)} <span class="mute small">· ${ws.length}</span></span><button class="btn sm pri lp" data-act="practiceLesson" data-id="${esc(pid)}">${esc(t('practiceL'))}</button></summary>${ws.map(w => sWordRow(w)).join('')}</details>`;
   for (const l of lessons) { const ws = words.filter(w => w.lesson_id === l.id); if (ws.length) h += fold(l.id, l.title, ws); }
   const own = words.filter(w => !w.lesson_id);
-  if (own.length) h += fold('own-' + ME.id, t('mineL'), own);
+  if (own.length) h += fold('own-' + ME.id, t('mineL'), own, '__own');
   return `${stop()}<main class="wrap stack"><h1>${esc(t('words'))}</h1>
     ${words.length > 8 ? `<input class="in-f" placeholder="${esc(t('search'))}" data-input="filterWords" autocomplete="off">` : ''}
     ${h || `<div class="card empty">${esc(t('noWords'))}</div>`}</main>${snav('sWords')}`;
@@ -986,6 +988,19 @@ function pickType(w, pm, n) {
 }
 function newSession(words, pm, items, mode) {
   return { all: words, pm, queue: items, i: 0, ok: 0, total: 0, xp: 0, combo: 0, bestCombo: 0, answered: false, opts: null, mode, pend: [] };
+}
+async function startLesson(lessonId) {
+  const [words, prog, act] = await Promise.all([api.words(ME.id), api.progress(ME.id), api.activity(ME.id)]);
+  const pm = new Map(prog.map(p => [p.word_id, p]));
+  const lw = words.filter(w => lessonId === '__own' ? !w.lesson_id : w.lesson_id === lessonId);
+  if (!lw.length) return toast(t('noWords'));
+  // weakest words first (new, then low level), max 20 per session
+  let items = shuffle(lw.slice()).sort((a, b) => (pm.get(a.id)?.box ?? -1) - (pm.get(b.id)?.box ?? -1)).slice(0, 20);
+  items = shuffle(items);
+  items.sort((a, b) => (pm.has(a.id) ? 1 : 0) - (pm.has(b.id) ? 1 : 0));
+  S = newSession(words, pm, items.map(w => ({ w, type: pickType(w, pm, words.length) })), 'learn');
+  S.badges0 = new Set(BADGES.filter(b => b.ok(computeStats(words, prog, act))).map(b => b.id));
+  go('sLearn');
 }
 async function startLearn() {
   const [words, prog, act] = await Promise.all([api.words(ME.id), api.progress(ME.id), api.activity(ME.id)]);
@@ -1243,6 +1258,7 @@ const A = {
   copyText: async el => { try { await navigator.clipboard.writeText(el.dataset.text); toast('Skopiowano'); } catch (e) { toast('Zaznacz tekst i skopiuj ręcznie'); } },
   delMine: el => confirmBox(t('del') + '?', '', t('del'), async () => { await api.deleteWord(el.dataset.id); render(); }),
   startLearn: () => startLearn(),
+  practiceLesson: el => startLesson(el.dataset.id),
   startSpeak: () => startSpeak(),
   startPairs: () => startPairs(),
   endPairs: () => { G = null; go('sHome'); },
